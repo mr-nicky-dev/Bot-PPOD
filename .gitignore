@@ -1,0 +1,14 @@
+node_modules/
+ElainaSessions
+alice.zip
+ai/
+.vscode/
+backups/
+.git/
+.deploy.local.json
+__pycache__/
+.codex
+license.key
+*.txt
+tmp/
+ElainaDatabaseBackup/

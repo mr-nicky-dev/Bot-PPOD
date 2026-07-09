@@ -1,0 +1,60 @@
+require("../../settings");
+const { DisconnectReason } = require("@whiskeysockets/baileys");
+const log = require("../lib/logger");
+
+const reasonLabels = {
+  [DisconnectReason.connectionClosed]: "Connection Closed",
+  [DisconnectReason.connectionLost]: "Connection Lost",
+  [DisconnectReason.connectionReplaced]: "Connection Replaced (another device)",
+  [DisconnectReason.loggedOut]: "Logged Out",
+  [DisconnectReason.badSession]: "Bad Session",
+  [DisconnectReason.restartRequired]: "Restart Required",
+  [DisconnectReason.multideviceMismatch]: "Multi-Device Mismatch",
+  [DisconnectReason.forbidden]: "Forbidden",
+  [DisconnectReason.unavailableService]: "Service Unavailable",
+  [DisconnectReason.timedOut]: "Timed Out",
+  [DisconnectReason.internalError]: "Internal Error",
+};
+
+module.exports = {
+  name: "connection.update",
+  async execute({ sock, update, restart }) {
+    const { connection, lastDisconnect, isNewLogin, qr } = update;
+
+    if (connection === "connecting") {
+      log.info("Connecting to WhatsApp server...");
+    }
+
+    if (connection === "open") {
+      log.info("WhatsApp connected successfully");
+    }
+
+    if (connection === "closing") {
+      log.info("Closing connection...");
+    }
+
+    if (connection === "close") {
+      const statusCode = lastDisconnect?.error?.output?.statusCode;
+      const reason = reasonLabels[statusCode] || lastDisconnect?.error?.message || "Unknown";
+      const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+
+      log.info("WhatsApp disconnected");
+      log.info("Status code: " + (statusCode || "none"));
+      log.info("Reason: " + reason);
+
+      if (lastDisconnect?.error?.stack) {
+        log.debug("Stack: " + lastDisconnect.error.stack.split("\n")[1]);
+      }
+
+      if (isLoggedOut) {
+        log.warn("Session logged out. Delete session/ folder and re-pair.");
+        return;
+      }
+
+      if (global.autoReconnect && restart) {
+        log.info("Reconnecting in 5 seconds...");
+        setTimeout(restart, 5000);
+      }
+    }
+  },
+};
