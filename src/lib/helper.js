@@ -13,7 +13,6 @@ function runtime(seconds) {
   return dDisplay + hDisplay + mDisplay + sDisplay;
 }
 
-/** Cek apakah sender adalah owner */
 function isOwner(senderNumber) {
   const number = senderNumber.replace(/[^0-9]/g, "");
   return global.nomorOwner === number;
@@ -21,15 +20,12 @@ function isOwner(senderNumber) {
 
 function parseMessage(text) {
   if (!text || typeof text !== "string") return null;
-
   const prefix = global.prefix;
   if (!text.startsWith(prefix)) return null;
-
   const body = text.slice(prefix.length).trim();
   const parts = body.split(/\s+/);
   const command = parts[0]?.toLowerCase();
   const args = parts.slice(1);
-
   return { command, args, body };
 }
 
@@ -38,4 +34,140 @@ function extractNumber(jid) {
   return jid.replace(/[^0-9]/g, "").replace(/^62/, "0");
 }
 
-module.exports = { runtime, isOwner, parseMessage, extractNumber };
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Selamat Pagi";
+  if (h < 15) return "Selamat Siang";
+  if (h < 19) return "Selamat Sore";
+  return "Selamat Malam";
+}
+
+function getBaileysVersion() {
+  try {
+    const pkg = require("../../package.json");
+    const ver = pkg.dependencies["@ms-nicky/baileys"] || "";
+    return ver.replace(/[\^~]/g, "");
+  } catch { return ""; }
+}
+
+function texted(style, text) {
+  if (style === "bold") return "*" + text + "*";
+  if (style === "italic") return "_" + text + "_";
+  if (style === "mono") return "```" + text + "```";
+  return text;
+}
+
+function fmtRp(n) {
+  return "Rp" + Number(n || 0).toLocaleString("id-ID");
+}
+
+function greetingWIB() {
+  const h = parseInt(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta", hour: "2-digit", hour12: false }));
+  if (h >= 3 && h < 11) return "Selamat Pagi";
+  if (h >= 11 && h < 15) return "Selamat Siang";
+  if (h >= 15 && h < 18) return "Selamat Sore";
+  return "Selamat Malam";
+}
+
+function isToday(timestamp) {
+  if (!timestamp) return false;
+  const now = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const then = new Date(timestamp).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  return now === then;
+}
+
+function formatNumber(n) {
+  return Number(n || 0).toLocaleString("id-ID");
+}
+
+function example(isPrefix, command, args) {
+  return "*Example* : " + isPrefix + command + " " + args;
+}
+
+function jsonFormat(obj) {
+  return JSON.stringify(obj, null, 2);
+}
+
+function ucword(str) {
+  return (str + "").replace(/^(.)|\s+(.)/g, ($1) => $1.toUpperCase());
+}
+
+function toDate(ms) {
+  if (!ms) return "-";
+  const days = Math.floor(ms / 86400000);
+  const hours = Math.floor((ms % 86400000) / 3600000);
+  const minutes = Math.floor((ms % 3600000) / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  let result = "";
+  if (days > 0) result += days + "d ";
+  if (hours > 0) result += hours + "h ";
+  if (minutes > 0) result += minutes + "m ";
+  if (seconds > 0) result += seconds + "s";
+  return result.trim() || "0s";
+}
+
+function toTime(ms) {
+  if (!ms) return "-";
+  const hours = Math.floor(ms / 3600000);
+  const minutes = Math.floor((ms % 3600000) / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  let result = "";
+  if (hours > 0) result += hours + "h ";
+  if (minutes > 0) result += minutes + "m ";
+  if (seconds > 0) result += seconds + "s";
+  return result.trim() || "0s";
+}
+
+function timeReverse(ms) {
+  if (!ms || ms <= 0) return "-";
+  return toTime(ms);
+}
+
+function arrayJoin(arr) {
+  if (!arr || !arr.length) return "";
+  if (arr.length === 1) return arr[0];
+  return arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
+}
+
+function jidCleaner(jid) {
+  let number = jid?.replace(/\D/g, "") || "";
+  if (!number.startsWith("62")) number = "62" + number;
+  return number;
+}
+
+function normalizeDestination(dest) {
+  return dest?.replace(/\D/g, "") || "";
+}
+
+function isUrl(url) {
+  try {
+    new URL(url);
+    return true;
+  } catch { return false; }
+}
+
+function formatSize(bytes) {
+  if (!bytes || bytes === 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  return (bytes / Math.pow(1024, i)).toFixed(1) + " " + units[i];
+}
+
+async function notifyOwners(sock, text) {
+  try {
+    const owners = global.nomorOwner;
+    if (!owners) return;
+    const jids = Array.isArray(owners) ? owners : [owners];
+    for (const owner of jids) {
+      const jid = owner.includes("@") ? owner : owner + "@s.whatsapp.net";
+      await sock.sendMessage(jid, { text }).catch(() => {});
+    }
+  } catch {}
+}
+
+module.exports = {
+  runtime, isOwner, parseMessage, extractNumber, greeting, getBaileysVersion,
+  texted, fmtRp, greetingWIB, isToday, formatNumber, example, jsonFormat,
+  ucword, toDate, toTime, timeReverse, arrayJoin, jidCleaner,
+  normalizeDestination, isUrl, formatSize, notifyOwners,
+};

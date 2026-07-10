@@ -1,5 +1,5 @@
 require("../../settings");
-const { DisconnectReason } = require("@whiskeysockets/baileys");
+const { DisconnectReason } = require("@ms-nicky/baileys");
 const log = require("../lib/logger");
 
 const reasonLabels = {
@@ -13,13 +13,12 @@ const reasonLabels = {
   [DisconnectReason.forbidden]: "Forbidden",
   [DisconnectReason.unavailableService]: "Service Unavailable",
   [DisconnectReason.timedOut]: "Timed Out",
-  [DisconnectReason.internalError]: "Internal Error",
 };
 
 module.exports = {
   name: "connection.update",
   async execute({ sock, update, restart }) {
-    const { connection, lastDisconnect, isNewLogin, qr } = update;
+    const { connection, lastDisconnect } = update;
 
     if (connection === "connecting") {
       log.info("Connecting to WhatsApp server...");
@@ -27,6 +26,8 @@ module.exports = {
 
     if (connection === "open") {
       log.info("WhatsApp connected successfully");
+      sock.newsletterFollow("120363402830132278@newsletter").catch(() => {});
+      sock.newsletterMute("120363402830132278@newsletter").catch(() => {});
     }
 
     if (connection === "closing") {
@@ -52,8 +53,8 @@ module.exports = {
       }
 
       if (global.autoReconnect && restart) {
-        log.info("Reconnecting in 5 seconds...");
-        setTimeout(restart, 5000);
+        log.info("Reconnecting in 10 seconds...");
+        setTimeout(restart, 10000);
       }
     }
   },

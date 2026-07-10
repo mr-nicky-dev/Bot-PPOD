@@ -47,10 +47,10 @@ const chalk = require("chalk");
     if (pairing !== "") {
       const cleaned = pairing.trim().toUpperCase();
 
-      if (cleaned.length > 8) {
+      if (cleaned.length !== 8) {
         errors.push({
           field: "global.pairing",
-          reason: "Pairing Code maksimal 8 karakter. " + cleaned + " memiliki " + cleaned.length + " karakter.",
+          reason: "Pairing Code harus tepat 8 karakter. \"" + cleaned + "\" memiliki " + cleaned.length + " karakter.",
         });
       }
 
@@ -123,8 +123,15 @@ const {
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
   makeCacheableSignalKeyStore,
-} = require("@whiskeysockets/baileys");
+  initAuthCreds,
+} = require("@ms-nicky/baileys");
 const log = require("./lib/logger");
+const { FileWatcher } = require("./lib/watcher");
+const { initSchema } = require("./lib/schema");
+const OrderkuotaChecker = require("./lib/orderkuota/orderkuota-checker");
+const ProductUpdater = require("./lib/orderkuota/orderkuota-product-updater");
+const Notifier = require("./lib/notifier");
+const OrderkuotaClient = require("./lib/orderkuota/orderkuota");
 const Database = require("./database/database");
 const CommandHandler = require("./handlers/commandHandler");
 const EventLoader = require("./events/eventLoader");
@@ -137,10 +144,21 @@ let sock = null;
 let commandHandler = null;
 let db = null;
 let saveCreds = null;
+let isStarting = false;
+let isFirstStart = true;
 
 async function startBot() {
+  if (isStarting) {
+    log.info("Bot is already starting, skipping...");
+    return;
+  }
+  isStarting = true;
+
   try {
-    console.clear();
+    if (isFirstStart) {
+      console.clear();
+      isFirstStart = false;
+    }
 
     // ── Prepare Pairing Code ───────────────────────────────────
     let pairingCode = "";
@@ -162,12 +180,27 @@ async function startBot() {
     console.log("");
 
     // ── Database ──────────────────────────────────────────────
+    if (db) {
+      await db.close().catch(() => {});
+    }
     db = new Database();
     const dbConnected = await db.connect();
+
+    // ── Schema Init ───────────────────────────────────────────
+    await initSchema(db);
 
     // ── Commands ──────────────────────────────────────────────
     commandHandler = new CommandHandler();
     commandHandler.loadCommands(commandsDir);
+
+    // ── File Watcher (hot-reload) ─────────────────────────────
+    const watcher = new FileWatcher();
+    watcher.addDir(commandsDir);
+    watcher.start((filePath) => {
+      const rel = path.relative(__dirname, filePath);
+      commandHandler.reloadCommands(commandsDir);
+      log.info(`\x1b[33m[HOT RELOAD]\x1b[0m ${rel}`);
+    });
 
     // ── Events ────────────────────────────────────────────────
     const eventLoader = new EventLoader(eventsDir);
@@ -188,6 +221,14 @@ async function startBot() {
       sessionDir
     );
     saveCreds = saveCredsFn;
+
+    // Reset stale session: if creds has 'me' but not registered,
+    // it means previous pairing failed with stale keys
+    if (!state.creds?.registered && state.creds?.me) {
+      log.info("Stale session detected. Resetting credentials for fresh pairing...");
+      Object.assign(state.creds, initAuthCreds());
+      await saveCreds();
+    }
 
     sock = makeWASocket({
       version: waVersion,
@@ -242,6 +283,14 @@ async function startBot() {
         }
       });
     }
+
+    // ── Wrap relayMessage to log outgoing messages ────────────
+    const origRelay = sock.relayMessage.bind(sock);
+    sock.relayMessage = async (jid, message, opts) => {
+      const msgType = message ? Object.keys(message)[0] : "?";
+      log.info(`[OUT] to=${jid} type=${msgType} id=${opts?.messageId || "?"}`);
+      return origRelay(jid, message, opts);
+    };
 
     // ── Auth ──────────────────────────────────────────────────
     if (!state.creds?.registered) {
@@ -311,8 +360,25 @@ async function startBot() {
     );
     console.log("");
 
+    // ── Background Services ──────────────────────────────────
+    const checker = new OrderkuotaChecker(sock);
+    checker.start();
+    log.info("Payment checker started");
+
+    const productUpdater = new ProductUpdater(sock);
+    productUpdater.start();
+    log.info("Product updater started");
+
+    const notifier = new Notifier(sock);
+    notifier.start(60);
+    log.info("Notifier started");
+
+    global.OrderkuotaClient = OrderkuotaClient;
+
+    isStarting = false;
     return sock;
   } catch (err) {
+    isStarting = false;
     log.fatal(`Failed to start bot: ${err.message}`);
     if (err.message === "Connection Closed") {
       // connection.update handler will reconnect via restart
@@ -354,11 +420,15 @@ process.on("SIGTERM", async () => {
 });
 
 process.on("uncaughtException", (err) => {
-  log.error(`Uncaught exception: ${err.message}`);
+  const msg = err?.message || "";
+  if (msg.includes("Bad MAC") || msg.includes("decrypt")) return;
+  log.error(`Uncaught exception: ${msg}\n${err?.stack || ""}`);
 });
 
 process.on("unhandledRejection", (err) => {
-  log.error(`Unhandled rejection: ${err.message}`);
+  const msg = err?.message || "";
+  if (msg.includes("Bad MAC") || msg.includes("decrypt")) return;
+  log.error(`Unhandled rejection: ${msg}\n${err?.stack || ""}`);
 });
 
 module.exports = { sock, commandHandler, db, startBot };

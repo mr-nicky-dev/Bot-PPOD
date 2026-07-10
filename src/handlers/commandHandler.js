@@ -55,7 +55,7 @@ class CommandHandler {
 
     this.commands.clear();
     this.loadCommands(dir);
-    log.info("Commands reloaded successfully");
+    log.info(`\x1b[33mCommands reloaded successfully\x1b[0m`);
     return this.commands;
   }
 
@@ -75,6 +75,12 @@ class CommandHandler {
       const cmd = this.commands.get(command);
       if (!cmd) return;
 
+      const sender = msg.sender?.split("@")[0] || msg.sender;
+      const cmdName = cmd.name || command;
+      const argStr = args.length ? " " + args.join(" ") : "";
+
+      log.info(`\x1b[31m[CMD]\x1b[0m ${sender} >> .${cmdName}${argStr}`);
+
       if (cmd.owner && !isOwner(msg.sender)) {
         await sock.sendMessage(msg.from, {
           text: "This command is only for the owner.",
@@ -82,14 +88,28 @@ class CommandHandler {
         return;
       }
 
+      try {
+        await sock.readMessages([msg.key]);
+      } catch (_) {}
+      try {
+        await sock.sendPresenceUpdate("composing", msg.from);
+      } catch (_) {}
+
       await cmd.execute({
         sock,
         m: msg,
         args,
         commands: this.commands,
       });
+
+      try {
+        await sock.sendPresenceUpdate("paused", msg.from);
+      } catch (_) {}
+
+      log.info(`\x1b[31m[CMD]\x1b[0m ${sender} << .${cmdName} OK`);
     } catch (err) {
-      log.error(`Command error: ${err.message}`);
+      log.error(`Command error: ${err.message}\n${err.stack}`);
+      try { await sock.sendPresenceUpdate("paused", msg.from); } catch (_) {}
       try {
         await sock.sendMessage(msg.from, {
           text: `An error occurred while executing the command.`,

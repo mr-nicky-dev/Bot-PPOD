@@ -9,11 +9,19 @@
     "dev": "nodemon src/index.js",
     "reload": "node src/index.js --reload"
   },
-  "keywords": ["whatsapp", "bot", "baileys", "pairing-code"],
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "baileys",
+    "pairing-code"
+  ],
   "license": "MIT",
   "dependencies": {
-    "@whiskeysockets/baileys": "^6.7.0",
+    "@ms-nicky/baileys": "github:ms-nicky/baileys",
+    "axios": "^1.18.1",
+    "canvas": "^3.2.3",
     "chalk": "^4.1.2",
+    "node-cron": "^4.6.0",
     "pino": "^9.1.0"
   },
   "devDependencies": {

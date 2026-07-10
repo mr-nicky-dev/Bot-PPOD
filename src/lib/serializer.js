@@ -22,6 +22,7 @@ function serialize(msg) {
   if (msg.message) {
     const messageContent = getContent(msg.message);
     Object.assign(m, messageContent);
+    m.message = msg.message;
   }
 
   m.pushName = msg.pushName || "";
@@ -38,7 +39,9 @@ function serialize(msg) {
  * @returns {object}
  */
 function getContent(message) {
-  const type = Object.keys(message)[0];
+  const keys = Object.keys(message);
+  const priority = ["interactiveResponseMessage", "listResponseMessage", "buttonsResponseMessage", "templateButtonReplyMessage", "conversation", "extendedTextMessage"];
+  let type = keys.find(k => priority.includes(k)) || keys[0];
   const content = { type, text: "" };
 
   switch (type) {
@@ -81,7 +84,9 @@ function getContent(message) {
 
     case "buttonsResponseMessage":
       content.text =
-        message.buttonsResponseMessage?.selectedDisplayText || "";
+        message.buttonsResponseMessage?.selectedButtonId ||
+        message.buttonsResponseMessage?.selectedDisplayText ||
+        "";
       break;
 
     case "listResponseMessage":
@@ -89,7 +94,22 @@ function getContent(message) {
       break;
 
     case "templateButtonReplyMessage":
-      content.text = message.templateButtonReplyMessage?.selectedDisplayText || "";
+      content.text = message.templateButtonReplyMessage?.selectedId || message.templateButtonReplyMessage?.selectedDisplayText || "";
+      break;
+
+    case "interactiveResponseMessage":
+      try {
+        const ir = message.interactiveResponseMessage;
+        const nfr = ir?.nativeFlowResponseMessage;
+        if (nfr?.paramsJson) {
+          const parsed = JSON.parse(nfr.paramsJson);
+          content.text = parsed.id || parsed.title || "";
+        } else {
+          content.text = "";
+        }
+      } catch {
+        content.text = "";
+      }
       break;
 
     default:

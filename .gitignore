@@ -11,4 +11,5 @@ __pycache__/
 license.key
 *.txt
 tmp/
+session/
 ElainaDatabaseBackup/

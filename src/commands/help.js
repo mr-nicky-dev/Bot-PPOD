@@ -1,0 +1,61 @@
+require("../../settings");
+const { texted } = require("../lib/helper");
+
+module.exports = {
+  name: "help-reseller",
+  aliases: ["menu-reseller", "menu-owner", "menu-jadibot", "help-owner", "help-jadibot"],
+  category: "Help",
+  description: "Show help for reseller, owner, or jadibot",
+
+  async execute({ sock, m, args, commandHandler }) {
+    const prefix = global.prefix;
+    const cmd = (args[0] || "").toLowerCase().replace("menu-", "").replace("help-", "");
+
+    const helpTexts = {
+      reseller: {
+        title: "R E S E L L E R",
+        cmds: [
+          [".reseller", "Menu & status reseller"],
+          [".buyreseller", "Beli paket reseller"],
+          [".setprofit", "Atur profit per kategori"],
+          [".shopjb / .shopjadibot", "Beli slot jadibot"],
+          [".jadibot", "Buat jadibot (reseller only)"],
+        ],
+      },
+      owner: {
+        title: "O W N E R",
+        cmds: [
+          [".withdraw", "Tarik saldo QRIS ke utama"],
+          [".setpajak", "Atur pajak global"],
+          [".setpajakid <kode>", "Atur pajak per produk"],
+          [".addreseller <nomor>", "Tambah reseller"],
+          [".delreseller <nomor>", "Hapus reseller"],
+          [".listreseller", "Daftar reseller"],
+          [".resellerpkg", "Kelola paket reseller"],
+          [".addsaldo / .minsaldo", "Tambah/kurang saldo"],
+        ],
+      },
+      jadibot: {
+        title: "J A D I B O T",
+        cmds: [
+          [".jadibot", "Buat bot baru (reseller)"],
+          [".shopjb <no>", "Beli slot jadibot"],
+          [".stopjadibot", "Hentikan jadibot"],
+          [".listjadibot", "Lihat jadibot aktif"],
+        ],
+      },
+    };
+
+    const data = helpTexts[cmd];
+    if (!data) {
+      return sock.sendMessage(m.from, { text: texted("bold", "Tersedia: reseller, owner, jadibot") }, { quoted: m });
+    }
+
+    let txt = `乂  *${data.title}*\n\n`;
+    data.cmds.forEach(([c, d]) => {
+      txt += `◦ *${c}*${d ? ` — ${d}` : ""}\n`;
+    });
+    txt += `\n> ${global.footer || ""}`;
+    sock.sendMessage(m.from, { text: txt }, { quoted: m });
+  },
+};
