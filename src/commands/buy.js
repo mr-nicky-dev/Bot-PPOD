@@ -1,8 +1,10 @@
 require("../../settings");
 const { texted, fmtRp, example, jsonFormat, normalizeDestination } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
+const { sendIA, quickReply } = require("../lib/ia");
 const OrderkuotaPPOB = require("../lib/orderkuota/orderkuota-ppob");
 const { generateSuccessImage } = require("../lib/canvas");
+const lock = require("../lib/lock");
 
 module.exports = {
   name: "buy",
@@ -188,20 +190,23 @@ async function handleStep({ sock, m, users }) {
 
       const totalHarga = hargaDgnPajak - discount;
 
-      if (users.balance < totalHarga) {
+      if (!lock.acquire(m.sender)) {
         users.ppob_session = null;
-        return sock.sendMessage(m.from, { text: `Saldo tidak cukup!\n\nTotal Tagihan: ${fmtRp(totalHarga)}\nSaldo Anda: ${fmtRp(users.balance)}` }, { quoted: m });
+        return sock.sendMessage(m.from, { text: texted("bold", "Ada transaksi lain yang sedang diproses. Silakan tunggu beberapa saat.") }, { quoted: m });
       }
 
-      users.balance -= totalHarga;
-      users.last_order = Date.now();
+      try {
+        if (users.balance < totalHarga) {
+          users.ppob_session = null;
+          return sock.sendMessage(m.from, { text: `Saldo tidak cukup!\n\nTotal Tagihan: ${fmtRp(totalHarga)}\nSaldo Anda: ${fmtRp(users.balance)}` }, { quoted: m });
+        }
 
-      if (sess.coupon) {
-        const idx = (global.db?.setting?.coupons || []).findIndex((c) => c.code === sess.coupon.code);
-        if (idx !== -1) global.db.setting.coupons[idx].used += 1;
+        users.balance -= totalHarga;
+        users.last_order = Date.now();
+        users.ppob_session = null;
+      } finally {
+        lock.release(m.sender);
       }
-
-      users.ppob_session = null;
       sock.sendMessage(m.from, { text: `⏳ Memproses pembelian...` }, { quoted: m });
 
       let data, refId;
@@ -229,6 +234,12 @@ async function handleStep({ sock, m, users }) {
         }
       }
 
+      // Increment coupon only after successful transaction
+      if (sess.coupon) {
+        const idx = (global.db?.setting?.coupons || []).findIndex((c) => c.code === sess.coupon.code);
+        if (idx !== -1) global.db.setting.coupons[idx].used += 1;
+      }
+
       global.db.transaction.push({
         ref_id: refId,
         jid: m.sender,
@@ -247,13 +258,14 @@ async function handleStep({ sock, m, users }) {
         updated_at: 0,
       });
 
-      if (users.reseller && users.profit) {
+      const profitOwner = _getProfitOwner(sock, users);
+      if (profitOwner.reseller && profitOwner.profit) {
         let profitCfg = null;
         const produk = sess.item.kode || "";
-        if (users.profit.products && users.profit.products[produk]) {
-          profitCfg = users.profit.products[produk];
-        } else if (users.profit.all) {
-          profitCfg = users.profit.all;
+        if (profitOwner.profit.products && profitOwner.profit.products[produk]) {
+          profitCfg = profitOwner.profit.products[produk];
+        } else if (profitOwner.profit.all) {
+          profitCfg = profitOwner.profit.all;
         }
         if (profitCfg) {
           let profitAmount = 0;
@@ -263,7 +275,7 @@ async function handleStep({ sock, m, users }) {
             profitAmount = Number(profitCfg.value);
           }
           if (profitAmount > 0) {
-            users.profit_balance = (users.profit_balance || 0) + profitAmount;
+            profitOwner.profit_balance = (profitOwner.profit_balance || 0) + profitAmount;
           }
         }
       }
@@ -358,23 +370,33 @@ function _showConfirmation(sock, m, sess, users) {
   msg += `◦ *Saldo*    : ${fmtRp(users.balance)}\n`;
 
   const buttons = [
-    {
-      name: "quick_reply",
-      buttonParamsJson: JSON.stringify({ display_text: "✅ Ya, Bayar", id: "ya" }),
-    },
-    {
-      name: "quick_reply",
-      buttonParamsJson: JSON.stringify({ display_text: "❌ Batal", id: "batal" }),
-    },
+    quickReply("✅ Ya, Bayar", "ya"),
+    quickReply("❌ Batal", "batal"),
   ];
 
-  return sock.sendMessage(m.from, {
-    interactiveMessage: {
-      title: msg,
-      footer: global.footer || "",
-      buttons,
-    },
-  }, { quoted: m });
+  return sendIA(sock, m.from, buttons, {
+    text: msg,
+    footer: global.footer || "",
+    quoted: m,
+  });
+}
+
+/**
+ * Determine who should receive profit for this transaction.
+ * - If the socket belongs to a jadibot, profit goes to the bot owner.
+ * - Otherwise, profit goes to the buyer (if they are a reseller).
+ */
+function _getProfitOwner(sock, buyer) {
+  try {
+    if (global.jadibotManager) {
+      const bot = global.jadibotManager.findBySock(sock);
+      if (bot && bot.ownerJid) {
+        const owner = global.db.users.find(v => v.jid === bot.ownerJid);
+        if (owner) return owner;
+      }
+    }
+  } catch (_) {}
+  return buyer;
 }
 
 module.exports.handleStep = handleStep;

@@ -37,6 +37,7 @@ const models = {
     antidelete: true,
     antilink: false,
     antivirtex: false,
+    antitagall: false,
     filter: false,
     mute: false,
     welcome: true,
@@ -70,6 +71,7 @@ const models = {
     link: "",
     antispam: true,
     autodownload: true,
+    autoread: false,
     debug: false,
     groupmode: false,
     toxic: [],
@@ -82,6 +84,7 @@ const models = {
     webhook: { enabled: false, port: 3000, secret: "" },
     coupons: [],
     product: [],
+    product_last_updated: 0,
     qris_cache: "",
   },
   transaction: {

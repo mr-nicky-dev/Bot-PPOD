@@ -1,6 +1,7 @@
 require("../../settings");
 const { texted, jsonFormat } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
+const { sendIA, quickReply } = require("../lib/ia");
 
 module.exports = {
   name: "setprofit",
@@ -13,14 +14,27 @@ module.exports = {
       const text = args.join(" ");
 
       if (!users.reseller) {
-        return sock.sendMessage(m.from, { text: texted("bold", "Fitur ini hanya untuk reseller.") }, { quoted: m });
+        return sendIA(sock, m.from, [
+          quickReply("📋 Menu", ".menu"),
+          quickReply("🔄 Reseller", ".reseller"),
+        ], {
+          text: texted("bold", "Fitur ini hanya untuk reseller."),
+          footer: global.footer,
+          quoted: m,
+        });
       }
 
       if (users.reseller_expires_at > 0 && Date.now() >= users.reseller_expires_at) {
         users.reseller = false;
         users.reseller_activated_at = 0;
         users.reseller_expires_at = 0;
-        return sock.sendMessage(m.from, { text: texted("bold", "Status reseller sudah expired.") }, { quoted: m });
+        return sendIA(sock, m.from, [
+          quickReply("📋 Menu", ".menu"),
+        ], {
+          text: texted("bold", "Status reseller sudah expired."),
+          footer: global.footer,
+          quoted: m,
+        });
       }
 
       const products = global.db?.setting?.product || [];
@@ -39,8 +53,15 @@ module.exports = {
             txt += `• *${k}* (${label ? label.keterangan : "?"}): ${p.type === "percent" ? p.value + "%" : "Rp" + Number(p.value).toLocaleString("id-ID")}\n`;
           });
         }
-        txt += `\nCara pakai:\n${global.prefix}setprofit FF5 200\n${global.prefix}setprofit XL50 5%\n${global.prefix}setprofit FF5 off\n${global.prefix}setprofitall <kategori> <value> untuk semua produk dalam kategori\n\n> ${global.footer || ""}`;
-        return sock.sendMessage(m.from, { text: txt }, { quoted: m });
+        txt += `\nCara pakai:\n${global.prefix}setprofit FF5 200\n${global.prefix}setprofit XL50 5%\n${global.prefix}setprofit FF5 off\n${global.prefix}setprofitall <kategori> <value> untuk semua produk dalam kategori`;
+        return sendIA(sock, m.from, [
+          quickReply("📋 Menu", ".menu"),
+          quickReply("🔄 Reseller", ".reseller"),
+        ], {
+          text: txt,
+          footer: global.footer,
+          quoted: m,
+        });
       }
 
       const parts = text.trim().split(/\s+/);
@@ -49,7 +70,13 @@ module.exports = {
 
       const product = products.find((p) => p.kode === kode);
       if (!product) {
-        return sock.sendMessage(m.from, { text: texted("bold", `Produk ${kode} tidak ditemukan.`) }, { quoted: m });
+        return sendIA(sock, m.from, [
+          quickReply("📋 Menu", ".menu"),
+        ], {
+          text: texted("bold", `Produk ${kode} tidak ditemukan.`),
+          footer: global.footer,
+          quoted: m,
+        });
       }
 
       if (!users.profit) users.profit = {};
@@ -57,29 +84,74 @@ module.exports = {
 
       if (valueStr.toLowerCase() === "off") {
         delete users.profit.products[kode];
-        return sock.sendMessage(m.from, { text: texted("bold", `Profit untuk ${kode} (${product.keterangan}) dihapus.`) }, { quoted: m });
+        return sendIA(sock, m.from, [
+          quickReply("📋 Menu", ".menu"),
+          quickReply("🔄 Reseller", ".reseller"),
+        ], {
+          text: texted("bold", `Profit untuk ${kode} (${product.keterangan}) dihapus.`),
+          footer: global.footer,
+          quoted: m,
+        });
       }
 
       if (valueStr.endsWith("%")) {
         const val = parseFloat(valueStr);
         if (isNaN(val) || val <= 0) {
-          return sock.sendMessage(m.from, { text: texted("bold", "Persentase tidak valid.") }, { quoted: m });
+          return sendIA(sock, m.from, [
+            quickReply("📋 Menu", ".menu"),
+          ], {
+            text: texted("bold", "Persentase tidak valid."),
+            footer: global.footer,
+            quoted: m,
+          });
         }
         if (val > 100) {
-          return sock.sendMessage(m.from, { text: texted("bold", "Profit maksimal 100%.") }, { quoted: m });
+          return sendIA(sock, m.from, [
+            quickReply("📋 Menu", ".menu"),
+          ], {
+            text: texted("bold", "Profit maksimal 100%."),
+            footer: global.footer,
+            quoted: m,
+          });
         }
         users.profit.products[kode] = { type: "percent", value: val };
-        sock.sendMessage(m.from, { text: `✅ Profit *${kode}* (${product.keterangan}): ${val}%` }, { quoted: m });
+        sendIA(sock, m.from, [
+          quickReply("📋 Menu", ".menu"),
+          quickReply("🔄 Reseller", ".reseller"),
+        ], {
+          text: `✅ Profit *${kode}* (${product.keterangan}): ${val}%`,
+          footer: global.footer,
+          quoted: m,
+        });
       } else {
         const val = parseInt(valueStr);
         if (isNaN(val) || val < 0) {
-          return sock.sendMessage(m.from, { text: texted("bold", "Nominal tidak valid.") }, { quoted: m });
+          return sendIA(sock, m.from, [
+            quickReply("📋 Menu", ".menu"),
+          ], {
+            text: texted("bold", "Nominal tidak valid."),
+            footer: global.footer,
+            quoted: m,
+          });
         }
         users.profit.products[kode] = { type: "nominal", value: val };
-        sock.sendMessage(m.from, { text: `✅ Profit *${kode}* (${product.keterangan}): Rp${val.toLocaleString("id-ID")}` }, { quoted: m });
+        sendIA(sock, m.from, [
+          quickReply("📋 Menu", ".menu"),
+          quickReply("🔄 Reseller", ".reseller"),
+        ], {
+          text: `✅ Profit *${kode}* (${product.keterangan}): Rp${val.toLocaleString("id-ID")}`,
+          footer: global.footer,
+          quoted: m,
+        });
       }
     } catch (e) {
-      sock.sendMessage(m.from, { text: jsonFormat(e) }, { quoted: m });
+      sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+      ], {
+        text: jsonFormat(e),
+        footer: global.footer,
+        quoted: m,
+      });
     }
   },
 };

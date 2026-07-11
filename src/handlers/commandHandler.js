@@ -83,9 +83,30 @@ class CommandHandler {
 
       if (cmd.owner && !isOwner(msg.sender)) {
         await sock.sendMessage(msg.from, {
-          text: "This command is only for the owner.",
+          text: global.status?.owner || "This command is only for the owner.",
         });
         return;
+      }
+
+      // Admin check for group-only admin commands
+      if (cmd.admin && msg.isGroup) {
+        try {
+          const groupMetadata = await sock.groupMetadata(msg.from);
+          const participants = groupMetadata.participants;
+          const isAdmin = participants.some(p => p.id === msg.sender && p.admin);
+          if (!isAdmin) {
+            await sock.sendMessage(msg.from, {
+              text: global.status?.admin || "This command is only for group admins.",
+            });
+            return;
+          }
+        } catch (e) {
+          log.error(`Admin check failed: ${e.message}`);
+          await sock.sendMessage(msg.from, {
+            text: "Failed to verify admin status.",
+          });
+          return;
+        }
       }
 
       try {

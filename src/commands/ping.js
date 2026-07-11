@@ -1,19 +1,22 @@
+require("../../settings");
+const { sendIA, quickReply } = require("../lib/ia");
+
 module.exports = {
   name: "ping",
   aliases: ["p"],
-  category: "General",
-  description: "Check bot response time",
+  category: "Misc",
+  description: "Check bot response speed",
   usage: ".ping",
-  owner: false,
 
-  async execute({ sock, m, args }) {
+  async execute({ sock, m }) {
     const start = Date.now();
-    await sock.sendMessage(m.from, {
-      text: `┌─⭓ *Ping*
-│
-├• *Response* : ${Date.now() - start}ms
-│
-└─⭓ *Bot*`,
+    await sendIA(sock, m.from, [
+      quickReply("📋 Menu", ".menu"),
+      quickReply("👤 Owner", ".owner"),
+    ], {
+      text: "Pong!",
+      footer: global.footer,
+      quoted: m,
     });
   },
 };

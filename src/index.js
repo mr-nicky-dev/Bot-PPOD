@@ -1,6 +1,7 @@
 require("../settings");
 
 const path = require("path");
+const fs = require("fs");
 const pino = require("pino");
 const chalk = require("chalk");
 
@@ -80,14 +81,6 @@ const chalk = require("chalk");
     errors.push({ field: "global.timezone", reason: '"' + global.timezone + '" tidak valid.' });
   }
 
-  const validDbTypes = ["json", "mongodb", "postgresql", "mysql"];
-  if (!validDbTypes.includes(global.tipeDatabase)) {
-    errors.push({
-      field: "global.tipeDatabase",
-      reason: '"' + global.tipeDatabase + '" tidak valid. Gunakan: ' + validDbTypes.join(", "),
-    });
-  }
-
   const validLogLevels = ["trace", "debug", "info", "warn", "error", "fatal"];
   if (!validLogLevels.includes(global.logLevel)) {
     errors.push({
@@ -129,12 +122,13 @@ const log = require("./lib/logger");
 const { FileWatcher } = require("./lib/watcher");
 const { initSchema } = require("./lib/schema");
 const OrderkuotaChecker = require("./lib/orderkuota/orderkuota-checker");
-const ProductUpdater = require("./lib/orderkuota/orderkuota-product-updater");
+const { ProductUpdater } = require("./lib/orderkuota/orderkuota-product-updater");
 const Notifier = require("./lib/notifier");
 const OrderkuotaClient = require("./lib/orderkuota/orderkuota");
 const Database = require("./database/database");
 const CommandHandler = require("./handlers/commandHandler");
 const EventLoader = require("./events/eventLoader");
+const JadibotManager = require("./lib/jadibotManager");
 
 const commandsDir = path.join(__dirname, "commands");
 const eventsDir = path.join(__dirname, "events");
@@ -146,6 +140,7 @@ let db = null;
 let saveCreds = null;
 let isStarting = false;
 let isFirstStart = true;
+let jadibotManagerInitialized = false;
 
 async function startBot() {
   if (isStarting) {
@@ -206,6 +201,12 @@ async function startBot() {
     const eventLoader = new EventLoader(eventsDir);
     const events = eventLoader.load();
 
+    // ── Jadibot Manager (multi-socket in-process) ─────────────
+    if (!jadibotManagerInitialized) {
+      global.jadibotManager = new JadibotManager(commandHandler, events, db);
+      jadibotManagerInitialized = true;
+    }
+
     // ── Baileys ───────────────────────────────────────────────
     let waVersion;
     if (global.versiWa) {
@@ -217,10 +218,9 @@ async function startBot() {
       log.info("WhatsApp Web version: " + version.join(".") + " (latest: " + isLatest + ")");
     }
 
-    const { state, saveCreds: saveCredsFn } = await useMultiFileAuthState(
-      sessionDir
-    );
-    saveCreds = saveCredsFn;
+    const auth = await useMultiFileAuthState(sessionDir);
+    const state = auth.state;
+    saveCreds = auth.saveCreds;
 
     // Reset stale session: if creds has 'me' but not registered,
     // it means previous pairing failed with stale keys
@@ -373,6 +373,16 @@ async function startBot() {
     notifier.start(60);
     log.info("Notifier started");
 
+    // ── Jadibot: Restore Existing Sessions ──────────────────
+    if (global.jadibotManager) {
+      _restoreJadibotSessions().catch(err => log.error(`Jadibot restore error: ${err.message}`));
+    }
+
+    // ── Jadibot: Reseller Expiry Checker ────────────────────
+    if (!global._jbExpiryTimer) {
+      global._jbExpiryTimer = setInterval(_checkResellerExpiry, 60000);
+    }
+
     global.OrderkuotaClient = OrderkuotaClient;
 
     isStarting = false;
@@ -386,6 +396,86 @@ async function startBot() {
     }
     log.info("Restarting in 10 seconds...");
     setTimeout(startBot, 10000);
+  }
+}
+
+/**
+ * Check all resellers for expired accounts and auto-stop their jadibots.
+ */
+function _checkResellerExpiry() {
+  try {
+    const now = Date.now();
+    const users = global.db?.users || [];
+    for (const user of users) {
+      if (user.reseller && user.reseller_expires_at > 0 && now >= user.reseller_expires_at) {
+        user.reseller = false;
+        user.reseller_activated_at = 0;
+        user.reseller_expires_at = 0;
+
+        // Stop all jadibots owned by this user
+        if (global.jadibotManager) {
+          const bots = global.jadibotManager.getByOwner(user.jid);
+          for (const bot of bots) {
+            const dir = path.join(process.cwd(), "session", "jadibot", bot.number);
+            global.jadibotManager.stop(bot.number);
+            try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {}
+            log.info(`[Expired] Stopped jadibot ${bot.number} for expired reseller ${user.jid}`);
+          }
+          // Also clean up from user's jadibot_bots
+          user.jadibot_bots = [];
+        }
+      }
+    }
+  } catch (e) {
+    log.error(`Reseller expiry check error: ${e.message}`);
+  }
+}
+
+/**
+ * Scan session/jadibot/ for existing sessions and reconnect them.
+ * This runs once on startup after the main bot is connected.
+ */
+async function _restoreJadibotSessions() {
+  if (!global.jadibotManager) return;
+
+  const jadibotDir = path.join(process.cwd(), "session", "jadibot");
+  if (!fs.existsSync(jadibotDir)) return;
+
+  const entries = fs.readdirSync(jadibotDir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const number = entry.name;
+
+    // Check if this session has valid creds
+    const credsPath = path.join(jadibotDir, number, "creds.json");
+    if (!fs.existsSync(credsPath)) continue;
+
+    try {
+      const creds = JSON.parse(fs.readFileSync(credsPath, "utf-8"));
+      if (!creds.registered) continue;
+
+      // Find the owner of this bot from the user DB
+      const botEntry = (global.db?.users || []).find(u =>
+        (u.jadibot_bots || []).some(b => b.number === number),
+      );
+      if (!botEntry) {
+        // Orphaned session — clean it up
+        try { fs.rmSync(path.join(jadibotDir, number), { recursive: true, force: true }); } catch (_) {}
+        log.info(`[Restore] Removed orphaned session ${number}`);
+        continue;
+      }
+
+      // Don't restore if already running
+      if (global.jadibotManager.get(number)) continue;
+
+      log.info(`[Restore] Reconnecting jadibot ${number} for ${botEntry.jid}`);
+      const pairingCode = global.pairing || "BOTCLONE";
+      const instance = await global.jadibotManager.create(number, botEntry.jid, pairingCode);
+      instance.onEvent = () => {}; // Silent restore — no notifications
+      log.info(`[Restore] Jadibot ${number} reconnecting...`);
+    } catch (e) {
+      log.error(`[Restore] Failed to restore jadibot ${number}: ${e.message}`);
+    }
   }
 }
 

@@ -82,6 +82,13 @@ class OrderkuotaChecker {
         } catch { continue; }
 
         if (payStatus === "succeed") {
+          // Re-fetch user to avoid race with bataldepo
+          const freshUser = global.db.users.find(u => u.jid === user.jid);
+          if (!freshUser || !freshUser.deposit || freshUser.deposit.status === "cancelled") {
+            continue;
+          }
+          Object.assign(user, freshUser);
+
           if (user.deposit.is_reseller) {
             const pkg = user.deposit.reseller_pkg || global.reseller_config?.packages?.[0] || {};
             const duration = pkg.duration || 0;

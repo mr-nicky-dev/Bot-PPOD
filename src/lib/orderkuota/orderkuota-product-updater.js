@@ -11,19 +11,26 @@ class ProductUpdater {
   }
 
   start() {
-    this.cronJob = cron.schedule("0 0 * * *", () => { this.updateProducts(false); }, {
+    // Update every 1 hour at minute 5 (05 * * * *)
+    // Avoids exactly-on-the-hour API load
+    this.cronJob = cron.schedule("5 * * * *", () => { this.updateProducts(false); }, {
       scheduled: true,
       timezone: "Asia/Jakarta",
     });
 
+    // Initial update: wait 15s then check if data needs refreshing
     setTimeout(() => {
-      if (global.db && global.db.setting) {
-        const prod = global.db.setting.product;
-        if (!prod || prod.length < 1 || prod[0].harga_jual === undefined) {
-          this.updateProducts(true);
-        }
+      if (!this._isFresh()) {
+        this.updateProducts(true);
       }
     }, 15000);
+  }
+
+  _isFresh() {
+    if (!global.db?.setting?.product?.length) return false;
+    const lastUpdate = global.db.setting.product_last_updated;
+    if (!lastUpdate) return false;
+    return Date.now() - lastUpdate < 60 * 60 * 1000; // 1 hour freshness
   }
 
   async updateProducts(isInitial = false) {
@@ -48,9 +55,10 @@ class ProductUpdater {
           });
 
           global.db.setting.product = data;
+          global.db.setting.product_last_updated = Date.now();
           injectCustomProducts();
 
-          if (this.sock && !isInitial) {
+          if (this.sock && !isInitial && global.db?.setting?.owners?.length) {
             const owners = global.db.setting.owners || [];
             const msg = "乂  *S Y S T E M   U P D A T E R*\n\nBerhasil mensinkronisasi *" + res.data.length.toLocaleString("id-ID") + "* data produk otomatis dari pusat. Katalog harga pelanggan saat ini sudah dalam keadaan paling relevan.\n\n> " + (global.footer || "");
 
@@ -72,4 +80,18 @@ class ProductUpdater {
   }
 }
 
-module.exports = ProductUpdater;
+/**
+ * Check if product data is stale (>1 hour) and refresh in background if so.
+ * Fire-and-forget — does not block the caller.
+ */
+function ensureFreshProducts() {
+  if (!global.db?.setting?.product?.length) return;
+  const lastUpdate = global.db.setting.product_last_updated;
+  if (lastUpdate && Date.now() - lastUpdate < 60 * 60 * 1000) return; // still fresh
+
+  // Stale — refresh in background
+  const updater = new ProductUpdater(null);
+  updater.updateProducts(false).catch(() => {});
+}
+
+module.exports = { ProductUpdater, ensureFreshProducts };

@@ -1,6 +1,7 @@
 require("../../settings");
 const { texted } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
+const { sendIA, quickReply } = require("../lib/ia");
 
 module.exports = {
   name: "stopjadibot",
@@ -13,41 +14,73 @@ module.exports = {
     const text = args.join(" ");
 
     if (!users.reseller) {
-      return sock.sendMessage(m.from, { text: texted("bold", "Fitur ini hanya untuk reseller.") }, { quoted: m });
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: texted("bold", "Fitur ini hanya untuk reseller."),
+        footer: global.footer,
+        quoted: m,
+      });
     }
 
     const bots = users.jadibot_bots || [];
     const active = bots.filter(b => b.status === 'connected' || b.status === 'starting');
 
     if (!active.length) {
-      return sock.sendMessage(m.from, { text: texted("bold", "Tidak ada jadibot aktif.") }, { quoted: m });
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: texted("bold", "Tidak ada jadibot aktif."),
+        footer: global.footer,
+        quoted: m,
+      });
     }
 
     if (!text) {
       let txt = `乂  *S T O P   J A D I B O T*\n\nDaftar bot aktif:\n`;
       active.forEach((b, i) => {
-        const running = global.jadibotProcesses?.has(b.number) ? "🟢" : "🔴";
+        const running = global.jadibotManager?.isOnline(b.number) ? "🟢" : "🔴";
         txt += `${i + 1}. ${running} *${b.number}*\n`;
       });
       txt += `\nKetik: ${global.prefix}stopjadibot <nomor>\n> ${global.footer || ""}`;
-      return sock.sendMessage(m.from, { text: txt }, { quoted: m });
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: txt,
+        footer: global.footer,
+        quoted: m,
+      });
     }
 
     const number = text.replace(/\D/g, "");
     const bot = active.find(b => b.number === number);
     if (!bot) {
-      return sock.sendMessage(m.from, { text: texted("bold", "Bot dengan nomor tersebut tidak ditemukan.") }, { quoted: m });
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: texted("bold", "Bot dengan nomor tersebut tidak ditemukan."),
+        footer: global.footer,
+        quoted: m,
+      });
     }
 
-    const entry = global.jadibotProcesses?.get(number);
-    if (entry) {
-      entry.child.send({ type: 'stop' });
-      setTimeout(() => { try { entry.child.kill() } catch {} }, 3000);
-      global.jadibotProcesses.delete(number);
+    if (global.jadibotManager) {
+      global.jadibotManager.stop(number);
     }
 
     users.jadibot_bots = bots.filter(b => b.number !== number);
 
-    sock.sendMessage(m.from, { text: `✅ *Jadibot ${number} dihentikan.*` }, { quoted: m });
+    sendIA(sock, m.from, [
+      quickReply("📋 Menu", ".menu"),
+      quickReply("👤 Owner", ".owner"),
+    ], {
+      text: `✅ *Jadibot ${number} dihentikan.*`,
+      footer: global.footer,
+      quoted: m,
+    });
   },
 };

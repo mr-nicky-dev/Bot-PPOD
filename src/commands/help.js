@@ -1,10 +1,11 @@
 require("../../settings");
 const { texted } = require("../lib/helper");
+const { sendIA, quickReply } = require("../lib/ia");
 
 module.exports = {
   name: "help-reseller",
   aliases: ["menu-reseller", "menu-owner", "menu-jadibot", "help-owner", "help-jadibot"],
-  category: "Help",
+  category: "General",
   description: "Show help for reseller, owner, or jadibot",
 
   async execute({ sock, m, args, commandHandler }) {
@@ -48,7 +49,14 @@ module.exports = {
 
     const data = helpTexts[cmd];
     if (!data) {
-      return sock.sendMessage(m.from, { text: texted("bold", "Tersedia: reseller, owner, jadibot") }, { quoted: m });
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: texted("bold", "Tersedia: reseller, owner, jadibot"),
+        footer: global.footer,
+        quoted: m,
+      });
     }
 
     let txt = `乂  *${data.title}*\n\n`;
@@ -56,6 +64,13 @@ module.exports = {
       txt += `◦ *${c}*${d ? ` — ${d}` : ""}\n`;
     });
     txt += `\n> ${global.footer || ""}`;
-    sock.sendMessage(m.from, { text: txt }, { quoted: m });
+    sendIA(sock, m.from, [
+      quickReply("📋 Menu", ".menu"),
+      quickReply("👤 Owner", ".owner"),
+    ], {
+      text: txt,
+      footer: global.footer,
+      quoted: m,
+    });
   },
 };

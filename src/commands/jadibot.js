@@ -1,6 +1,4 @@
 require("../../settings");
-const { fork } = require("child_process");
-const path = require("path");
 const { texted } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
 
@@ -39,27 +37,29 @@ module.exports = {
       return sock.sendMessage(m.from, { text: texted("bold", "Nomor tidak valid. Gunakan format 62xxx.") }, { quoted: m });
     }
 
-    if (global.jadibotProcesses?.has(number)) {
+    if (!global.jadibotManager) {
+      return sock.sendMessage(m.from, { text: texted("bold", "Jadibot manager belum siap.") }, { quoted: m });
+    }
+
+    if (global.jadibotManager.get(number)) {
       return sock.sendMessage(m.from, { text: texted("bold", `Jadibot untuk nomor ${number} sudah aktif.`) }, { quoted: m });
     }
 
-    const sessionDir = path.join(process.cwd(), 'sessions', 'jadibot', number);
-    const childPath = path.join(process.cwd(), 'jadibot-child.js');
-    const child = fork(childPath);
-    const pairingCode = 'JADIBOT';
+    const pairingCode = global.pairing || 'BOTCLONE';
 
     sock.sendMessage(m.from, { text: `⏳ Memulai jadibot untuk *${number}*...` }, { quoted: m });
 
-    let entry;
-    if (global.wireJadibotChild) {
-      entry = global.wireJadibotChild(child, number, sessionDir, pairingCode);
-      entry.ownerJid = m.sender;
-      entry.user = users;
+    // Track in user's bot list
+    if (!users.jadibot_bots.some(b => b.number === number)) {
+      users.jadibot_bots.push({ number, status: 'starting', startedAt: Date.now() });
     }
 
     let paired = false;
 
-    child.on('message', (msg) => {
+    const instance = await global.jadibotManager.create(number, m.sender, pairingCode);
+
+    // Wire up user-facing notifications
+    instance.onEvent = (msg) => {
       if (msg.type === 'pairing_code') {
         paired = true;
         const txt = `🔑 *Pairing Code Jadibot*\n\n`
@@ -79,46 +79,38 @@ module.exports = {
             buttons,
           },
         }).catch(() => {});
-        if (entry) entry.status = 'awaiting_pair';
+        instance.status = 'awaiting_pair';
+        updateBotStatus('awaiting_pair');
 
       } else if (msg.type === 'connected') {
         sock.sendMessage(m.from, { text: `✅ *Jadibot Terhubung!*\n\nNomor: *${number}*\nBot siap digunakan.` }, { quoted: m });
-        if (entry) {
-          entry.status = 'connected';
-          entry.jid = `${number}@s.whatsapp.net`;
-        }
-        if (!users.jadibot_bots.some(b => b.number === number)) {
-          users.jadibot_bots.push({ number, status: 'connected', startedAt: Date.now() });
-        }
+        instance.status = 'connected';
+        updateBotStatus('connected');
 
       } else if (msg.type === 'reusing_session') {
         if (!paired) {
           sock.sendMessage(m.from, { text: `⏳ Menggunakan sesi tersimpan untuk *${number}*...\nMenunggu koneksi...` }, { quoted: m });
-          if (entry) entry.status = 'reconnecting';
+          instance.status = 'reconnecting';
+          updateBotStatus('reconnecting');
         }
 
       } else if (msg.type === 'disconnected') {
         sock.sendMessage(m.from, { text: `⚠️ *Jadibot Terputus*\n\nNomor: *${number}*\nAlasan: ${msg.reason}\n\nGunakan ${global.prefix}jadibot ${number} untuk menghubungkan ulang.` }, { quoted: m });
-        if (entry) entry.status = 'disconnected';
-        const bot = users.jadibot_bots?.find(b => b.number === number);
-        if (bot) bot.status = 'disconnected';
+        instance.status = 'disconnected';
+        updateBotStatus('disconnected');
 
       } else if (msg.type === 'pairing_error') {
         sock.sendMessage(m.from, { text: `❌ *Gagal:* ${msg.error}` }, { quoted: m });
-        child.kill();
+        global.jadibotManager.stop(number);
 
       } else if (msg.type === 'fatal_error') {
         sock.sendMessage(m.from, { text: `❌ *Error:* ${msg.error}` }, { quoted: m });
       }
-    });
+    };
 
-    child.on('exit', (code) => {
-      if (code !== 0) {
-        const msg = !paired
-          ? `❌ *Gagal memulai jadibot ${number}* (kode: ${code})`
-          : `⚠️ *Jadibot ${number} berhenti* (kode: ${code})`;
-        sock.sendMessage(m.from, { text: msg }, { quoted: m });
-      }
-    });
+    function updateBotStatus(status) {
+      const bot = users.jadibot_bots?.find(b => b.number === number);
+      if (bot) bot.status = status;
+    }
   },
 };

@@ -3,6 +3,13 @@ const { serialize } = require("../lib/serializer");
 const { ensureUser, ensureGroup, ensureChat } = require("../lib/schema");
 const { handleStep } = require("../commands/buy");
 
+// Event plugin modules
+const antilink = require("./plugins/antilink");
+const antivirtex = require("./plugins/antivirtex");
+const filter = require("./plugins/filter");
+const afk = require("./plugins/afk");
+const antitagall = require("./plugins/antitagall");
+
 module.exports = {
   name: "messages.upsert",
   async execute({ sock, messages, commandHandler }) {
@@ -17,9 +24,31 @@ module.exports = {
 
       if (m.key?.remoteJid === "status@broadcast") continue;
 
+      // Self mode: skip if enabled and sender is not owner
+      if (global.db.setting?.self) {
+        const { isOwner } = require("../lib/helper");
+        if (!isOwner(m.sender)) continue;
+      }
+
       const user = ensureUser(m);
       ensureChat(m);
-      if (m.isGroup) ensureGroup(m);
+      const group = m.isGroup ? ensureGroup(m) : null;
+
+      // Event plugin checks (only in groups)
+      if (m.isGroup && group) {
+        try { await antilink.execute({ sock, m, group }); } catch (e) { log.error(`antilink: ${e.message}`); }
+        try { await antivirtex.execute({ sock, m, group }); } catch (e) { log.error(`antivirtex: ${e.message}`); }
+        try { await filter.execute({ sock, m, group }); } catch (e) { log.error(`filter: ${e.message}`); }
+        try { await antitagall.execute({ sock, m, group }); } catch (e) { log.error(`antitagall: ${e.message}`); }
+      }
+
+      // AFK check (works everywhere)
+      try { await afk.execute({ sock, m, user }); } catch (e) { log.error(`afk: ${e.message}`); }
+
+      // Auto-read
+      if (global.db.setting?.autoread) {
+        try { await sock.readMessages([m.key]); } catch (_) {}
+      }
 
       if (m && !m.command && user.ppob_session) {
         try {

@@ -1,6 +1,7 @@
 require("../../settings");
 const { texted, fmtRp, example, jsonFormat } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
+const { ensureFreshProducts } = require("../lib/orderkuota/orderkuota-product-updater");
 
 module.exports = {
   name: "harga",
@@ -9,6 +10,7 @@ module.exports = {
   description: "Search product prices",
 
   async execute({ sock, m, args }) {
+    ensureFreshProducts(); // background refresh if stale
     try {
       const text = args.join(" ");
       if (!text) {

@@ -1,32 +1,35 @@
 const log = require("../lib/logger");
+const { greetingWIB } = require("../lib/helper");
 
 module.exports = {
   name: "group-participants.update",
   async execute({ sock, update }) {
     try {
       const { id, participants, action } = update;
+      const group = global.db.groups.find(g => g.jid === id);
+      if (!group) return;
 
-      if (action === "add") {
-        for (const participant of participants) {
-          log.info(`New member added to group ${id}: ${participant}`);
+      for (const participant of participants) {
+        const number = participant.split("@")[0];
+
+        if (action === "add" && group.welcome) {
+          const text = group.text_welcome ||
+            `Halo @${number} 👋\n${greetingWIB()}, Welcome to the group!`;
+          await sock.sendMessage(id, {
+            text,
+            mentions: [participant],
+          }).catch(() => {});
+          log.info(`Welcome message sent to ${number} in ${id}`);
         }
-      }
 
-      if (action === "remove") {
-        for (const participant of participants) {
-          log.info(`Member removed from group ${id}: ${participant}`);
-        }
-      }
-
-      if (action === "promote") {
-        for (const participant of participants) {
-          log.info(`Member promoted in group ${id}: ${participant}`);
-        }
-      }
-
-      if (action === "demote") {
-        for (const participant of participants) {
-          log.info(`Member demoted in group ${id}: ${participant}`);
+        if (action === "remove" && group.left) {
+          const text = group.text_left ||
+            `Goodbye @${number} 👋`;
+          await sock.sendMessage(id, {
+            text,
+            mentions: [participant],
+          }).catch(() => {});
+          log.info(`Left message sent for ${number} in ${id}`);
         }
       }
     } catch (err) {

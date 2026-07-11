@@ -1,6 +1,7 @@
 require("../../settings");
 const { texted, formatNumber, isUrl } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
+const { ensureFreshProducts } = require("../lib/orderkuota/orderkuota-product-updater");
 
 module.exports = {
   name: "product",
@@ -9,6 +10,8 @@ module.exports = {
   description: "Show available products",
 
   async execute({ sock, m, args }) {
+    ensureFreshProducts(); // background refresh if stale
+
     if (!global.db.setting.product) {
       return sock.sendMessage(m.from, { text: texted("bold", "Fitur ini tidak tersedia. Hubungi Owner untuk bertanya.") }, { quoted: m });
     }

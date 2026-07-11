@@ -46,6 +46,26 @@ class OrderkuotaClient {
     }
   }
 
+  async cancelPayment(paymentId) {
+    const baseUrl = global.paymentApi?.baseUrl || "https://orkut.nickystore.my.id";
+    const apiKey = global.paymentApi?.apiKey;
+    if (!apiKey) return { success: false, message: "API Key payment belum diatur" };
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), this.timeout);
+      const res = await fetch(`${baseUrl}/api/bot/payment/${paymentId}/cancel`, {
+        method: "POST",
+        headers: { "x-api-key": apiKey },
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      const data = await res.json();
+      return { success: data?.success || false, message: data?.error || "OK" };
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  }
+
   async checkBalance() {
     const baseUrl = global.paymentApi?.baseUrl || "https://orkut.nickystore.my.id";
     const apiKey = global.paymentApi?.apiKey;

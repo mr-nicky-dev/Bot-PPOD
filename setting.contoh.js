@@ -20,10 +20,10 @@ console.error = (...args) => {
  */
 
 /** Nama Owner yang akan ditampilkan di menu */
-global.owner = "NICKY"
+global.owner = "NAMA_OWNER"
 
 /** Nomor Owner (Format Internasional tanpa +) */
-global.nomorOwner = "6285649689059"
+global.nomorOwner = "628xxxxxxxxx"
 
 /**
  * ===================================
@@ -32,13 +32,13 @@ global.nomorOwner = "6285649689059"
  */
 
 /** Nomor WhatsApp Bot (Format Internasional tanpa +) */
-global.bot = "6285126523554"
+global.bot = "628xxxxxxxxx"
 
 /** Nama Bot yang akan muncul pada Menu */
 global.namaBot = "WhatsApp Bot"
 
 /** Versi Bot */
-global.versi = "1.0.0"
+global.versi = "V3.1"
 
 /** Prefix Command (Contoh: ".menu") */
 global.prefix = "."
@@ -65,7 +65,7 @@ global.versiWa = ""
  * Huruf kecil akan diubah menjadi kapital
  * Jika kosong (""), bot akan membuat kode acak 8 karakter
  */
-global.pairing = "ELAINA13"
+global.pairing = "XXXXXXXX"
 
 /**
  * Mode Login
@@ -91,60 +91,20 @@ global.autoReconnect = true
 
 /**
  * ===================================
- *          LOGGING
+ *          DATABASE
  * ===================================
  */
+
+global.database = "postgresql://user:password@host:port/database"
+
+/** Path File Database (hanya untuk fallback JSON) */
+global.pathDatabase = "./database.json"
 
 /** Level Log: trace, debug, info, warn, error, fatal */
 global.logLevel = "info"
 
 /** Tampilkan log di console */
 global.enableLog = true
-
-/**
- * ===================================
- *          DATABASE
- * ===================================
- */
-
-/** Tipe Database: json, mongodb, postgresql, mysql */
-global.tipeDatabase = "json"
-
-/** Path File Database (hanya untuk tipe json) */
-global.pathDatabase = "./database.json"
-
-/** URI Koneksi MongoDB (diperlukan jika tipe = mongodb) */
-global.mongoUri = ""
-
-/** Host PostgreSQL */
-global.pgHost = "localhost"
-
-/** Port PostgreSQL */
-global.pgPort = 5432
-
-/** User PostgreSQL */
-global.pgUser = "postgres"
-
-/** Password PostgreSQL */
-global.pgPassword = ""
-
-/** Nama Database PostgreSQL */
-global.pgDatabase = "bot"
-
-/** Host MySQL */
-global.mysqlHost = "localhost"
-
-/** Port MySQL */
-global.mysqlPort = 3306
-
-/** User MySQL */
-global.mysqlUser = "root"
-
-/** Password MySQL */
-global.mysqlPassword = ""
-
-/** Nama Database MySQL */
-global.mysqlDatabase = "bot"
 
 /**
  * ===================================
@@ -162,7 +122,7 @@ global.sessionDir = "./session"
  */
 
 /** URL Gambar yang akan ditampilkan pada Menu Bot */
-global.MenuFoto = "https://upload.nickystore.my.id/uploads/TsJqyg.png"
+global.MenuFoto = "https://example.com/image.png"
 
 /** Pesan yang akan ditampilkan pada Menu Bot */
 global.MenuMsg = "Hi +tag 🪸\nI am an automated system (WhatsApp Bot) that can help to do something, search and get data / information only through WhatsApp.\n\n◦ *Module* : +module\n◦ *Database* : +db\n◦ *Library* : Baileys +version\n\nIf you find an error or want to buy source code, contact the owner."
@@ -195,11 +155,11 @@ global.ppobTheme = {
  */
 
 global.orderkuota = {
-  linkHarga: "https://okeconnect.com/harga/json?id=905ccd028329b0a",
+  linkHarga: "https://okeconnect.com/harga/json?id=YOUR_ID",
   linkApi: "https://h2h.okeconnect.com/trx",
-  merchantId: " ",
-  password: "",
-  pin: "5622",
+  merchantId: "YOUR_MERCHANT_ID",
+  password: "YOUR_PASSWORD",
+  pin: "YOUR_PIN",
 }
 
 /**
@@ -209,8 +169,8 @@ global.orderkuota = {
  */
 
 global.paymentApi = {
-  baseUrl: "https://orkut.nickystore.my.id",
-  apiKey: "xNcq4viMi3FhIp3xuR5Zs-DGmFd0w-bOJFQ",
+  baseUrl: "https://example.com",
+  apiKey: "YOUR_API_KEY",
 }
 
 /**

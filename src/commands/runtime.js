@@ -1,21 +1,23 @@
+require("../../settings");
 const { runtime } = require("../lib/helper");
+const { sendIA, quickReply } = require("../lib/ia");
 
 module.exports = {
   name: "runtime",
-  aliases: ["uptime", "rt"],
-  category: "General",
-  description: "Show bot uptime",
+  aliases: ["rt", "up", "uptime"],
+  category: "Misc",
+  description: "Show bot runtime",
   usage: ".runtime",
-  owner: false,
 
-  async execute({ sock, m, args }) {
-    const uptime = runtime(process.uptime());
-    await sock.sendMessage(m.from, {
-      text: `┌─⭓ *Runtime*
-│
-├• *Uptime* : ${uptime}
-│
-└─⭓ *Bot*`,
+  async execute({ sock, m }) {
+    const rt = runtime(process.uptime());
+    await sendIA(sock, m.from, [
+      quickReply("📋 Menu", ".menu"),
+      quickReply("👤 Owner", ".owner"),
+    ], {
+      text: `🤖 Bot Runtime: ${rt}`,
+      footer: global.footer,
+      quoted: m,
     });
   },
 };

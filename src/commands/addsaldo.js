@@ -1,4 +1,6 @@
 require("../../settings");
+const { sendIA, quickReply } = require("../lib/ia");
+const { getModel } = require("../lib/schema");
 
 module.exports = {
   name: "addsaldo",
@@ -10,8 +12,13 @@ module.exports = {
 
   async execute({ sock, m, args }) {
     if (args.length < 2) {
-      return sock.sendMessage(m.from, {
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".menu owner"),
+      ], {
         text: `Usage: ${global.prefix}addsaldo <number> <amount>\nExample: ${global.prefix}addsaldo 6285649689059 10000`,
+        footer: global.footer,
+        quoted: m,
       });
     }
 
@@ -19,20 +26,33 @@ module.exports = {
     const amount = parseInt(args[1].replace(/[^0-9]/g, ""), 10);
 
     if (!amount || amount < 1) {
-      return sock.sendMessage(m.from, { text: "Amount must be a positive number." });
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".menu owner"),
+      ], {
+        text: "Amount must be a positive number.",
+        footer: global.footer,
+        quoted: m,
+      });
     }
 
     const jid = `${number}@s.whatsapp.net`;
     let user = global.db.users.find((u) => u.jid === jid);
 
     if (!user) {
-      return sock.sendMessage(m.from, { text: `User @${number} not found in database.` });
+      user = { jid, ...getModel(require("../lib/schema").models.users) };
+      global.db.users.push(user);
     }
 
     user.balance = (user.balance || 0) + amount;
 
-    await sock.sendMessage(m.from, {
+    await sendIA(sock, m.from, [
+      quickReply("📋 Menu", ".menu"),
+      quickReply("👤 Owner", ".menu owner"),
+    ], {
       text: `✅ Successfully added Rp${amount.toLocaleString("id-ID")} to @${number}\n\nNew balance: Rp${user.balance.toLocaleString("id-ID")}`,
+      footer: global.footer,
+      quoted: m,
     });
   },
 };

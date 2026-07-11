@@ -1,6 +1,7 @@
 require("../../settings");
 const { texted, fmtRp } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
+const { sendIA, quickReply } = require("../lib/ia");
 
 module.exports = {
   name: "saldo",
@@ -14,6 +15,13 @@ module.exports = {
       "◦ *Saldo* : " + fmtRp(users.balance) + "\n\n" +
       "> " + (global.footer || "");
 
-    await sock.sendMessage(m.from, { text: txt }, { quoted: m });
+    await sendIA(sock, m.from, [
+      quickReply("📋 Menu", ".menu"),
+      quickReply("👤 Owner", ".owner"),
+    ], {
+      text: txt,
+      footer: global.footer,
+      quoted: m,
+    });
   },
 };

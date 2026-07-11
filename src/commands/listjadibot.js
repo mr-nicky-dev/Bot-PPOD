@@ -1,6 +1,7 @@
 require("../../settings");
 const { texted } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
+const { sendIA, quickReply } = require("../lib/ia");
 
 module.exports = {
   name: "listjadibot",
@@ -10,21 +11,71 @@ module.exports = {
 
   async execute({ sock, m, args }) {
     const users = ensureUser(m);
+    const isOwner = m.sender === global.nomorOwner + "@s.whatsapp.net";
 
+    // Owner mode: show all bots system-wide
+    if (isOwner && (args[0] === "all" || args[0] === "--all")) {
+      const mgr = global.jadibotManager;
+      if (!mgr || mgr.list().length === 0) {
+        return sendIA(sock, m.from, [
+          quickReply("📋 Menu", ".menu"),
+        ], {
+          text: texted("bold", "Tidak ada jadibot aktif di seluruh sistem."),
+          footer: global.footer,
+          quoted: m,
+        });
+      }
+
+      const allBots = mgr.list();
+      let txt = `乂  *L I S T   J A D I B O T   (SISTEM)*\n\n`;
+      txt += `Total: *${allBots.length}*\n\n`;
+      allBots.forEach((b, i) => {
+        const icon = b.status === "connected" ? "🟢" : "🔴";
+        const ownerNum = b.ownerNumber || "?";
+        txt += `${i + 1}. ${icon} *${b.number}*\n`;
+        txt += `   Status: ${b.status}\n`;
+        txt += `   Owner: ${ownerNum}\n\n`;
+      });
+      txt += `> ${global.footer || ""}`;
+
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+      ], {
+        text: txt,
+        footer: global.footer,
+        quoted: m,
+      });
+    }
+
+    // Reseller mode: show own bots
     if (!users.reseller) {
-      return sock.sendMessage(m.from, { text: texted("bold", "Fitur ini hanya untuk reseller.") }, { quoted: m });
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: texted("bold", "Fitur ini hanya untuk reseller."),
+        footer: global.footer,
+        quoted: m,
+      });
     }
 
     const bots = users.jadibot_bots || [];
     if (!bots.length) {
-      return sock.sendMessage(m.from, { text: texted("bold", "Kamu belum memiliki jadibot. Gunakan `jadibot` untuk membuat.") }, { quoted: m });
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: texted("bold", "Kamu belum memiliki jadibot. Gunakan `jadibot` untuk membuat."),
+        footer: global.footer,
+        quoted: m,
+      });
     }
 
     let txt = `乂  *L I S T   J A D I B O T*\n\n`;
     txt += `Limit: *${users.jadibot_limit ?? 1}*\n`;
     txt += `Terpakai: *${bots.length}*\n\n`;
     bots.forEach((b, i) => {
-      const isOnline = global.jadibotProcesses?.has(b.number);
+      const isOnline = global.jadibotManager?.isOnline(b.number);
       const icon = isOnline ? "🟢" : "🔴";
       const status = isOnline ? "Online" : "Offline";
       const started = b.startedAt ? new Date(b.startedAt).toLocaleString("id-ID") : "-";
@@ -34,6 +85,13 @@ module.exports = {
     });
     txt += `> ${global.footer || ""}`;
 
-    sock.sendMessage(m.from, { text: txt }, { quoted: m });
+    sendIA(sock, m.from, [
+      quickReply("📋 Menu", ".menu"),
+      quickReply("👤 Owner", ".owner"),
+    ], {
+      text: txt,
+      footer: global.footer,
+      quoted: m,
+    });
   },
 };

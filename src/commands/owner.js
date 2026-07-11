@@ -1,26 +1,31 @@
 require("../../settings");
+const { sendIA, quickReply } = require("../lib/ia");
 
 module.exports = {
   name: "owner",
-  aliases: ["creator", "dev"],
-  category: "General",
-  description: "Show bot owner information",
+  aliases: ["creator", "botowner"],
+  category: "Misc",
+  description: "Show bot owner info",
   usage: ".owner",
-  owner: false,
 
-  async execute({ sock, m, args }) {
-    const vcard =
-      "BEGIN:VCARD\n" +
-      "VERSION:3.0\n" +
-      `FN:${global.owner}\n` +
-      `TEL;type=CELL;type=VOICE;waid=${global.nomorOwner}:+${global.nomorOwner}\n` +
-      "END:VCARD";
+  async execute({ sock, m }) {
+    const owner = global.nomorOwner;
+    const number = owner.replace(/[^0-9]/g, "");
+    const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:Owner Bot\nTEL;type=CELL;type=VOICE;waid=${number}:+${number}\nEND:VCARD`;
 
     await sock.sendMessage(m.from, {
       contacts: {
-        displayName: global.owner,
+        displayName: "Owner Bot",
         contacts: [{ vcard }],
       },
+    });
+    await sendIA(sock, m.from, [
+      quickReply("📋 Menu", ".menu"),
+      quickReply("👤 Owner", ".owner"),
+    ], {
+      text: "👤 Owner contact above",
+      footer: global.footer,
+      quoted: m,
     });
   },
 };

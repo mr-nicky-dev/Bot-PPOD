@@ -1,21 +1,25 @@
 require("../../settings");
 const { texted, fmtRp, jsonFormat } = require("../lib/helper");
 const OrderkuotaClient = require("../lib/orderkuota/orderkuota");
+const { sendIA, quickReply } = require("../lib/ia");
 
 module.exports = {
   name: "ceksaldo",
   aliases: [],
+  owner: true,
   category: "Owner",
   description: "Cek saldo utama + QRIS merchant (owner only)",
 
   async execute({ sock, m, args }) {
-    const ownerJid = global.nomorOwner + "@s.whatsapp.net";
-    if (m.sender !== ownerJid) {
-      return sock.sendMessage(m.from, { text: texted("bold", global.status.owner) }, { quoted: m });
-    }
-
     if (!global.paymentApi?.apiKey) {
-      return sock.sendMessage(m.from, { text: texted("bold", "API Key payment belum diatur di settings.js") }, { quoted: m });
+      return sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: texted("bold", "API Key payment belum diatur di settings.js"),
+        footer: global.footer,
+        quoted: m,
+      });
     }
 
     try {
@@ -23,7 +27,14 @@ module.exports = {
       const result = await client.checkBalance();
 
       if (!result.success) {
-        return sock.sendMessage(m.from, { text: texted("bold", result.message) }, { quoted: m });
+        return sendIA(sock, m.from, [
+          quickReply("📋 Menu", ".menu"),
+          quickReply("👤 Owner", ".owner"),
+        ], {
+          text: texted("bold", result.message),
+          footer: global.footer,
+          quoted: m,
+        });
       }
 
       const msg =
@@ -33,9 +44,23 @@ module.exports = {
         "◦ *Nama QRIS*   : " + (result.qrisName || "-") + "\n\n" +
         "> " + (global.footer || "");
 
-      await sock.sendMessage(m.from, { text: msg }, { quoted: m });
+      await sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: msg,
+        footer: global.footer,
+        quoted: m,
+      });
     } catch (e) {
-      await sock.sendMessage(m.from, { text: jsonFormat(e) }, { quoted: m });
+      await sendIA(sock, m.from, [
+        quickReply("📋 Menu", ".menu"),
+        quickReply("👤 Owner", ".owner"),
+      ], {
+        text: jsonFormat(e),
+        footer: global.footer,
+        quoted: m,
+      });
     }
   },
 };

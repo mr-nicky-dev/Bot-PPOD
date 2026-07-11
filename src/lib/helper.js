@@ -20,9 +20,24 @@ function isOwner(senderNumber) {
 
 function parseMessage(text) {
   if (!text || typeof text !== "string") return null;
-  const prefix = global.prefix;
-  if (!text.startsWith(prefix)) return null;
-  const body = text.slice(prefix.length).trim();
+
+  // Check multiprefix array first, then fallback to global.prefix
+  const prefixes = global.db?.setting?.prefix || [global.prefix || "."];
+  const prefixArr = Array.isArray(prefixes) ? prefixes : [prefixes];
+
+  let matchedPrefix = null;
+  for (const p of prefixArr) {
+    if (text.startsWith(p)) {
+      matchedPrefix = p;
+      break;
+    }
+  }
+
+  if (!matchedPrefix) return null;
+
+  const body = text.slice(matchedPrefix.length).trim();
+  if (!body) return null;
+
   const parts = body.split(/\s+/);
   const command = parts[0]?.toLowerCase();
   const args = parts.slice(1);
@@ -84,7 +99,15 @@ function example(isPrefix, command, args) {
   return "*Example* : " + isPrefix + command + " " + args;
 }
 
+function sanitize(str) {
+  if (!str || typeof str !== "string") return "";
+  return str.replace(/[*_`~>]/g, "").substring(0, 500);
+}
+
 function jsonFormat(obj) {
+  if (obj instanceof Error) {
+    return JSON.stringify({ error: obj.message }, null, 2);
+  }
   return JSON.stringify(obj, null, 2);
 }
 
@@ -167,7 +190,7 @@ async function notifyOwners(sock, text) {
 
 module.exports = {
   runtime, isOwner, parseMessage, extractNumber, greeting, getBaileysVersion,
-  texted, fmtRp, greetingWIB, isToday, formatNumber, example, jsonFormat,
+  texted, fmtRp, greetingWIB, isToday, formatNumber, example, jsonFormat, sanitize,
   ucword, toDate, toTime, timeReverse, arrayJoin, jidCleaner,
   normalizeDestination, isUrl, formatSize, notifyOwners,
 };

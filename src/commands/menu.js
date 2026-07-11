@@ -2,7 +2,7 @@ require("../../settings");
 const fs = require("fs");
 const { runtime, greeting, getBaileysVersion } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
-const { generateWAMessageFromContent, prepareWAMessageMedia } = require("@ms-nicky/baileys/lib/Utils");
+const { sendIA, singleSelect, quickReply, ctaUrl } = require("../lib/ia");
 
 module.exports = {
   name: "menu",
@@ -35,22 +35,57 @@ module.exports = {
     }
     const catKeys = Object.keys(categories).sort();
 
+    // ── .menu <category> → text listing with buttons ──
     if (args.length) {
       const catName = args.join(" ").trim().toLowerCase();
       const cmds = categories[catName];
       if (!cmds) {
-        await sock.sendMessage(m.from, { text: `Category "${catName}" not found.` });
-        return;
+        return sock.sendMessage(m.from, { text: `Category "${catName}" not found.` });
       }
-      const displayName = cmds[0].category;
-      let text = `─── *${displayName.toUpperCase()}* ───\n\n`;
+      let text = `─── *${cmds[0].category.toUpperCase()}* ───\n\n`;
       for (const cmd of cmds) {
         text += `◦ ${global.prefix}${cmd.name}`;
         if (cmd.aliases?.length) text += ` [${cmd.aliases.join(", ")}]`;
         text += ` - ${cmd.description}\n`;
       }
-      await sock.sendMessage(m.from, { text });
-      return;
+      const catButtons = {
+        ppob: [
+          quickReply("🛒 Product", ".product"),
+          quickReply("📥 Deposit", ".deposit"),
+          quickReply("📋 Menu", ".menu"),
+        ],
+        reseller: [
+          quickReply("🔄 Reseller", ".reseller"),
+          quickReply("📋 Menu", ".menu"),
+        ],
+        owner: [
+          quickReply("👤 Owner", ".menu owner"),
+          quickReply("🤖 Jadibot", ".menu jadibot"),
+          quickReply("📋 Menu", ".menu"),
+          quickReply("💳 Profit", ".profit"),
+        ],
+        group: [
+          quickReply("👥 Group", ".menu group"),
+          quickReply("📋 Menu", ".menu"),
+        ],
+        misc: [
+          quickReply("📋 Menu", ".menu"),
+          quickReply("👤 Owner", ".owner"),
+        ],
+        general: [
+          quickReply("📋 Menu", ".menu"),
+        ],
+        jadibot: [
+          quickReply("🤖 Jadibot", ".jadibot"),
+          quickReply("📋 Menu", ".menu"),
+        ],
+      };
+      return sendIA(sock, m.from, catButtons[catName] || [quickReply("📋 Menu", ".menu")], {
+        text,
+        footer: global.namaBot,
+        image: global.MenuFoto || undefined,
+        quoted: m,
+      });
     }
 
     const print = global.MenuMsg
@@ -61,81 +96,74 @@ module.exports = {
       .replace("+module", global.versi)
       .replace("+version", baileysVer);
 
-    // Info saldo
+    // Info saldo (kaya Elaina style 6)
     const balance = Number(users?.balance || 0);
-    const balanceInfo = `━━━ *I N F O* ━━━
+    let catList = "";
+    const sectionGroups = {
+      "🛒 PPOB & Reseller": ["ppob", "reseller"],
+      "👑 Owner": ["owner"],
+      "👥 Group": ["group"],
+      "📦 Lainnya": ["misc", "general", "jadibot"],
+    };
+    for (const [groupName, keys] of Object.entries(sectionGroups)) {
+      const found = keys.filter(k => categories[k]);
+      if (!found.length) continue;
+      catList += `\n${groupName}:\n`;
+      for (const key of found) {
+        const cmds = categories[key];
+        catList += `  ◦ *${cmds[0].category}* (${cmds.length})\n`;
+      }
+    }
+    const body = `${print}\n\n━━━ *I N F O* ━━━
 ◦ *Saldo* : Rp${balance.toLocaleString("id-ID")}
-◦ *Commands* : ${commands.size} commands`;
+◦ *Commands* : ${commands.size} commands
+━━━ *CATEGORIES* ━━━${catList}`;
 
-    // ── Single-select rows: Contact Owner + categories ─────
-    const rows = [
-      {
-        id: ".owner",
-        title: "Contact Owner",
-        description: "Hubungi pemilik bot",
-      },
-    ];
-
-    for (const key of catKeys) {
-      const cmds = categories[key];
-      rows.push({
-        title: cmds[0].category,
-        description: `${cmds.length} command`,
-        id: `${global.prefix}menu ${key}`,
-      });
+    // Categories sebagai single-select rows — grouped sections
+    const sections = [];
+    for (const [groupName, keys] of Object.entries(sectionGroups)) {
+      const rows = [];
+      for (const key of keys) {
+        if (!categories[key]) continue;
+        const cmds = categories[key];
+        rows.push({
+          title: cmds[0].category,
+          description: `${cmds.length} command`,
+          id: `${global.prefix}menu ${key}`,
+        });
+      }
+      if (rows.length) sections.push({ title: groupName, rows });
     }
 
-    const interactiveMsg = {
-      header: {
-        title: "Daftar Command",
-        hasMediaAttachment: false,
-      },
-      body: {
-        text: `${print}\n\n${balanceInfo}`,
-      },
-      footer: {
-        text: global.namaBot,
-      },
-      nativeFlowMessage: {
-        messageVersion: 3,
-        buttons: [
-          {
-            name: "single_select",
-            buttonParamsJson: JSON.stringify({
-              title: "☰ Menu",
-              sections: [
-                {
-                  title: "Menu",
-                  rows,
-                },
-              ],
-            }),
-          },
-        ],
-      },
-      contextInfo: {
-        mentionedJid: [m.sender],
-      },
-    };
-
-    if (global.MenuFoto && global.MenuFoto.trim() !== "") {
+    // Greeting card (kaya Elaina)
+    if (!users.last_greeting || !isToday(users.last_greeting)) {
+      users.last_greeting = Date.now();
       try {
-        const media = await prepareWAMessageMedia(
-          { image: { url: global.MenuFoto } },
-          { upload: sock.waUploadToServer }
-        );
-        interactiveMsg.header.hasMediaAttachment = true;
-        interactiveMsg.header.imageMessage = media.imageMessage;
+        await sock.sendMessage(m.from, {
+          text: `🌅 *${greeting()}* ${m.pushName || "User"}!\n\nSelamat datang kembali! Saldo kamu: Rp${balance.toLocaleString("id-ID")}`,
+        });
       } catch (_) {}
     }
 
-    const msg = await generateWAMessageFromContent(m.from, {
-      interactiveMessage: interactiveMsg,
-    }, {
-      userJid: sock.user?.id || sock.authState?.creds?.me?.id,
-      quoted: m,
-    });
+    // Style 6: Contact Owner (cta_url) + Next Page (single_select)
+    const buttons = [
+      ctaUrl("Contact Owner", `https://wa.me/${global.nomorOwner}`),
+      singleSelect("☰ Menu", sections),
+    ];
 
-    await sock.relayMessage(m.from, msg.message, { messageId: msg.key.id });
+    await sendIA(sock, m.from, buttons, {
+      text: body,
+      footer: global.namaBot,
+      image: global.MenuFoto || undefined,
+      quoted: m,
+      mentions: [m.sender],
+    });
   },
 };
+
+function isToday(timestamp) {
+  if (!timestamp) return false;
+  const t = new Date(timestamp);
+  const n = new Date();
+  return t.getDate() === n.getDate() && t.getMonth() === n.getMonth() && t.getFullYear() === n.getFullYear();
+}

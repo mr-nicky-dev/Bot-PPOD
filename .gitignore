@@ -13,3 +13,5 @@ license.key
 tmp/
 session/
 ElainaDatabaseBackup/
+settings.js
+database.json
