@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bot PPOD Ops"
+  short_description: "Diagnose and fix the Bot PPOD WhatsApp bot with its MCP tools."
+  default_prompt: "Check recent Bot PPOD logs, diagnose the failure, and make a focused fix."

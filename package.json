@@ -19,7 +19,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "@ms-nicky/baileys": "github:ms-nicky/baileys",
+    "@ms-nicky/baileys": "git+https://github.com/mr-nicky-dev/baileys.git#df73e4fee6f87da6ac6fb4836369803c4fb6b2a4",
     "axios": "^1.18.1",
     "canvas": "^3.2.3",
     "chalk": "^4.1.2",

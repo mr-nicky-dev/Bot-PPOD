@@ -114,7 +114,7 @@ const chalk = require("chalk");
 const {
   makeWASocket,
   useMultiFileAuthState,
-  fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   makeCacheableSignalKeyStore,
   initAuthCreds,
 } = require("@ms-nicky/baileys");
@@ -129,6 +129,7 @@ const Database = require("./database/database");
 const CommandHandler = require("./handlers/commandHandler");
 const EventLoader = require("./events/eventLoader");
 const JadibotManager = require("./lib/jadibotManager");
+const mcpControl = require("./lib/mcpControl");
 
 const commandsDir = path.join(__dirname, "commands");
 const eventsDir = path.join(__dirname, "events");
@@ -213,7 +214,7 @@ async function startBot() {
       waVersion = global.versiWa.split(".").map(Number);
       log.info("WhatsApp Web version: " + global.versiWa + " (custom)");
     } else {
-      const { version, isLatest } = await fetchLatestBaileysVersion();
+      const { version, isLatest } = await fetchLatestWaWebVersion();
       waVersion = version;
       log.info("WhatsApp Web version: " + version.join(".") + " (latest: " + isLatest + ")");
     }
@@ -247,6 +248,9 @@ async function startBot() {
       keepAliveIntervalMs: 25000,
       emitOwnEvents: true,
     });
+
+    // Local authenticated bridge for MCP status and outbound test/support messages.
+    mcpControl.attach(sock, log);
 
     // ── Attach Events ─────────────────────────────────────────
     const context = {

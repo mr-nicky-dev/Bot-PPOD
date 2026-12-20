@@ -11,6 +11,8 @@ const { z } = require("zod");
 
 const root = path.resolve(__dirname, "..");
 const logFile = path.join(root, "logs", "bot.log");
+const controlTokenFile = path.join(root, "session", "mcp-control.token");
+const controlPort = Number(process.env.BOT_MCP_PORT || 33131);
 const server = new McpServer({
   name: "bot-ppod-tools",
   version: "1.0.0",
@@ -61,16 +63,33 @@ function readConfig() {
   return { exists: true, text: fs.readFileSync(file, "utf8") };
 }
 
+async function callBotControl(route, method = "GET", body) {
+  if (!fs.existsSync(controlTokenFile)) throw new Error("Bot MCP control token belum ada; jalankan bot dulu.");
+  const token = fs.readFileSync(controlTokenFile, "utf8").trim();
+  const response = await fetch(`http://127.0.0.1:${controlPort}${route}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${token}`,
+      ...(body ? { "content-type": "application/json" } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(10000),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Bot control returned HTTP ${response.status}`);
+  return data;
+}
+
 function diagnose(errorText) {
   const message = String(errorText || "").toLowerCase();
   if (message.includes("bad-request") && (message.includes("assertsessions") || message.includes("relaymessage"))) {
     return {
       category: "Baileys send/session error",
-      finding: "Permintaan gagal ketika Baileys memeriksa session Signal penerima sebelum relayMessage. Log belum membuktikan apakah session penerima tidak ada, identitas JID/LID tidak cocok, atau server menolak payload.",
+      finding: "Baileys gagal saat mengambil pre-key/session Signal penerima sebelum relayMessage. Jika pengiriman teks biasa juga gagal, payload interactive menu bukan penyebab utama. Periksa pasangan JID PN/LID yang terlihat pada log masuk.",
       next_steps: [
-        "Coba kirim pesan teks biasa ke chat yang sama untuk membedakan error session dari payload interactiveMessage.",
-        "Jika teks biasa berhasil, uji command .menu tanpa interactive buttons atau gambar untuk mengisolasi payload native-flow.",
-        "Jika teks biasa juga gagal, periksa JID penerima dan session perangkat tertaut; pertahankan folder session sebelum melakukan reset.",
+        "Periksa field alt pada log [IN]; bila WhatsApp memberi pasangan @lid, balasan private diarahkan melalui LID.",
+        "MCP menyimpan alias PN/LID saat menerima pesan dan memakai LID untuk pengiriman ke alias yang sudah terlihat.",
+        "Jika pengiriman masih gagal tanpa pasangan LID, periksa session Signal dan detail stanza dari Baileys; pertahankan folder session sebelum reset.",
       ],
       source_files: ["src/lib/ia.js", "src/commands/menu.js"],
     };
@@ -95,7 +114,29 @@ server.registerTool("bot_status", {
   log_exists: fs.existsSync(logFile),
   node: process.version,
   platform: `${os.platform()} ${os.release()}`,
+  whatsapp: await callBotControl("/status").catch((error) => ({ available: false, reason: error.message })),
 }));
+
+server.registerTool("whatsapp_status", {
+  title: "WhatsApp socket status",
+  description: "Check whether the live bot socket is connected to WhatsApp.",
+  inputSchema: {},
+}, async () => {
+  try { return result(await callBotControl("/status")); }
+  catch (error) { return result({ available: false, error: error.message }); }
+});
+
+server.registerTool("send_whatsapp_message", {
+  title: "Send WhatsApp message",
+  description: "Send a plain text message through the running Bot PPOD socket. Outbound message action; only use when the user authorized the recipient and text.",
+  inputSchema: {
+    jid: z.string().min(1).max(80).describe("WhatsApp JID, e.g. 6281234567890@s.whatsapp.net"),
+    text: z.string().min(1).max(4096).describe("Message text to send"),
+  },
+}, async ({ jid, text }) => {
+  try { return result(await callBotControl("/send", "POST", { jid, text })); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
 
 server.registerTool("get_logs", {
   title: "Read bot logs",

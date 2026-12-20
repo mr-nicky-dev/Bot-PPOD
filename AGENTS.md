@@ -1,0 +1,23 @@
+# Bot PPOD Project Notes
+
+## Runtime and troubleshooting
+
+- Start the bot with `npm start`; MCP server entrypoint is `mcp/server.js` (`npm run mcp`).
+- For runtime incidents, inspect `logs/bot.log` or MCP tools `bot_status`, `whatsapp_status`, `recent_errors`, `get_logs`, and `diagnose_error` before changing code.
+- WhatsApp send failures in Baileys can happen during Signal pre-key/session lookup, before message payload relay. Compare plain-text and interactive sends before blaming button payloads.
+- Preserve WhatsApp LID addressing when Baileys provides `remoteJidAlt`. Do not convert an observed LID chat back to its phone JID for replies; this fork's LID mapping is needed for outbound session lookup.
+- Use the live WhatsApp Web revision through `fetchLatestWaWebVersion()` when no explicit local version is configured.
+
+## MCP control bridge
+
+- The bridge is localhost-only (`127.0.0.1`) and uses a random bearer token at `session/mcp-control.token` with mode `0600`.
+- Do not log, display, commit, or push the bridge token, auth credentials, session files, database snapshots, or local `settings.js`.
+- `send_whatsapp_message` sends a real WhatsApp message. Use it only for a recipient and content the user has authorized in the active task.
+- Keep MCP protocol output on stdout only; diagnostics for the MCP process go to stderr.
+
+## Changes and publishing
+
+- Keep npm dependencies and `package-lock.json` in sync when changing packages.
+- Make focused fixes and run syntax checks plus relevant MCP/runtime checks when changing the bot or MCP bridge.
+- This repository's update target is `https://github.com/mr-nicky-dev/Bot-PPOD` on `main`. The user asked that completed project updates be committed and pushed there.
+- Stage only source/docs/dependency changes intended for the update. Never include local session, database, ignored settings, or log files.

@@ -10,7 +10,15 @@ function serialize(msg) {
 
   m.key = msg.key || {};
   m.id = m.key.id || "";
-  m.from = m.key.remoteJid || "";
+  const remoteJid = m.key.remoteJid || "";
+  const alternateJid = m.key.remoteJidAlt || "";
+  // For private chats, prefer WhatsApp's LID when it supplies both the phone JID
+  // and its LID. Modern multi-device sessions may reject pre-key lookup by PN.
+  m.from = !remoteJid.endsWith("@g.us") && alternateJid.endsWith("@lid")
+    ? alternateJid
+    : remoteJid;
+  m.remoteJid = remoteJid;
+  m.remoteJidAlt = alternateJid || null;
   m.sender = m.key.participant || m.key.remoteJid || "";
   m.isGroup = m.from.endsWith("@g.us");
   m.isBaileys = m.id?.startsWith("BAE5");

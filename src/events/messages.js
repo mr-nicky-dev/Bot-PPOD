@@ -2,6 +2,7 @@ const log = require("../lib/logger");
 const { serialize } = require("../lib/serializer");
 const { ensureUser, ensureGroup, ensureChat } = require("../lib/schema");
 const { handleStep } = require("../commands/buy");
+const mcpControl = require("../lib/mcpControl");
 
 // Event plugin modules
 const antilink = require("./plugins/antilink");
@@ -14,8 +15,9 @@ module.exports = {
   name: "messages.upsert",
   async execute({ sock, messages, commandHandler }) {
     for (const msg of messages.messages) {
+      mcpControl.rememberMessageJids(msg.key);
       const rawKeys = msg.message ? Object.keys(msg.message) : [];
-      log.info(`[IN] id=${msg.key?.id} from=${msg.key?.remoteJid} sender=${msg.key?.participant} me=${msg.key?.fromMe} type=${rawKeys.join(",")} pushName=${msg.pushName} timestamp=${msg.messageTimestamp}`);
+      log.info(`[IN] id=${msg.key?.id} from=${msg.key?.remoteJid} alt=${msg.key?.remoteJidAlt || "-"} sender=${msg.key?.participant} me=${msg.key?.fromMe} type=${rawKeys.join(",")} pushName=${msg.pushName} timestamp=${msg.messageTimestamp}`);
 
       if (msg.key?.fromMe) continue;
 
