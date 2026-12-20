@@ -19,36 +19,60 @@ function clearSess(user) {
   delete user[SESS];
 }
 
-async function showCountries(sock, m, user) {
-  const countries = await nokos.listCountries();
-  const rows = (countries || []).slice(0, 30).map((c) => ({
-    title: c.name || c.country_name || `Negara ${c.id}`,
-    description: `ID: ${c.id}`,
-    id: `${global.prefix}nokos country ${c.id}`,
-  }));
+async function showCountries(sock, m, user, page = 1) {
+  const raw = await nokos.listCountries();
+  const all = (raw || []).map((c) => ({ id: c.id, name: c.name || c.country_name || `Negara ${c.id}` }));
+  // Indonesia dulu, lalu urut nama
+  all.sort((a,b)=> (String(a.id)==='7'? -1 : String(b.id)==='7'? 1 : a.name.localeCompare(b.name)));
+  const perPage = 15;
+  const totalPages = Math.max(1, Math.ceil(all.length / perPage));
+  const p = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const list = all.slice((p-1)*perPage, (p-1)*perPage + perPage);
+  const rows = list.map((c) => ({ title: c.name.slice(0,24), description: `ID: ${c.id}`, id: `${global.prefix}nokos country ${c.id}` }));
   if (!rows.length) return sock.sendMessage(m.from, { text: "Daftar negara nokos kosong." }, { quoted: m });
-  setSess(user, { step: "country", countries: (countries || []).slice(0, 30).map((c) => ({ id: c.id, name: c.name || c.country_name })) });
-  return sendIA(sock, m.from, [singleSelect("🌍 Pilih Negara", [{ title: "Negara", rows }])], {
-    text: `*NOKOS / OTP*\n\nPilih negara untuk nomor OTP.\nSaldo bot/provider dicek saat order.`,
+  setSess(user, { step: "country", countries: all, countryPage: p });
+  const buttons = [singleSelect("🌍 Pilih Negara", [{ title: `Negara (${p}/${totalPages})`, rows }])];
+  if (p > 1) buttons.push(quickReply("⬅️ Prev", `${global.prefix}nokos countries ${p-1}`));
+  if (p < totalPages) buttons.push(quickReply("➡️ Next", `${global.prefix}nokos countries ${p+1}`));
+  return sendIA(sock, m.from, buttons, {
+    text: `*NOKOS / OTP*\n\nPilih negara untuk nomor OTP.\nHalaman: ${p}/${totalPages}`,
     footer: global.namaBot,
     quoted: m,
   });
 }
 
-async function showServices(sock, m, user, countryId) {
-  const services = await nokos.listServices(countryId);
-  const list = (services || []).slice(0, 30);
+async function showServices(sock, m, user, countryId, page = 1) {
+  const sess0 = getSess(user) || {};
+  let services = sess0.servicesAll && String(sess0.countryId) === String(countryId) ? sess0.servicesAll : null;
+  if (!services) {
+    const raw = await nokos.listServices(countryId);
+    services = (raw || []).map((s) => ({ id: s.id, name: s.name || s.service_name || `Service ${s.id}` }));
+    services.sort((a, b) => {
+      const aw = /whatsapp/i.test(a.name) ? 0 : 1;
+      const bw = /whatsapp/i.test(b.name) ? 0 : 1;
+      if (aw !== bw) return aw - bw;
+      return a.name.localeCompare(b.name);
+    });
+  }
+  const perPage = 15;
+  const totalPages = Math.max(1, Math.ceil(services.length / perPage));
+  const p = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const start = (p - 1) * perPage;
+  const list = services.slice(start, start + perPage);
   const rows = list.map((s) => ({
-    title: s.name || s.service_name || `Service ${s.id}`,
+    title: s.name.slice(0, 24),
     description: `ID: ${s.id}`,
     id: `${global.prefix}nokos service ${s.id}`,
   }));
   if (!rows.length) return sock.sendMessage(m.from, { text: "Layanan untuk negara ini tidak tersedia." }, { quoted: m });
   const sess = getSess(user) || {};
-  setSess(user, { ...sess, step: "service", countryId, services: list.map((s) => ({ id: s.id, name: s.name || s.service_name })) });
+  setSess(user, { ...sess, step: "service", countryId, servicesAll: services, servicePage: p });
   const countryName = (sess.countries || []).find((c) => String(c.id) === String(countryId))?.name || countryId;
-  return sendIA(sock, m.from, [singleSelect("📱 Pilih Aplikasi/OTP", [{ title: "Layanan", rows }])], {
-    text: `*NOKOS / OTP*\n\nNegara: *${countryName}*\nPilih aplikasi/layanan OTP.`,
+  const buttons = [singleSelect("📱 Pilih Aplikasi/OTP", [{ title: `Layanan (${p}/${totalPages})`, rows }])];
+  if (p > 1) buttons.push(quickReply("⬅️ Prev", `${global.prefix}nokos country ${countryId} ${p - 1}`));
+  if (p < totalPages) buttons.push(quickReply("➡️ Next", `${global.prefix}nokos country ${countryId} ${p + 1}`));
+  return sendIA(sock, m.from, buttons, {
+    text: `*NOKOS / OTP*\n\nNegara: *${countryName}*\nPilih aplikasi/layanan OTP.\nHalaman: ${p}/${totalPages} (total ${services.length} layanan)`,
     footer: global.namaBot,
     quoted: m,
   });
@@ -80,7 +104,7 @@ async function showProducts(sock, m, user, serviceId) {
     catalogProductId: p.catalog_product_id || null,
   })) });
   const countryName = (sess.countries || []).find((c) => String(c.id) === String(countryId))?.name || countryId;
-  const serviceName = (sess.services || []).find((s) => String(s.id) === String(serviceId))?.name || serviceId;
+  const serviceName = (sess.servicesAll || sess.services || []).find((s) => String(s.id) === String(serviceId))?.name || serviceId;
   return sendIA(sock, m.from, [singleSelect("🏷️ Pilih Provider/Produk", [{ title: "Produk", rows }])], {
     text: `*NOKOS / OTP*\n\nNegara: *${countryName}*\nAplikasi: *${serviceName}*\n\nPilih provider/produk (harga termurah di atas).`,
     footer: global.namaBot,
@@ -93,7 +117,7 @@ async function showConfirm(sock, m, user, productId) {
   const product = (sess.products || []).find((p) => String(p.id) === String(productId));
   if (!product) return sock.sendMessage(m.from, { text: "Produk tidak ditemukan di sesi. Ketik .nokos untuk mulai ulang." }, { quoted: m });
   const countryName = (sess.countries || []).find((c) => String(c.id) === String(sess.countryId))?.name || sess.countryId;
-  const serviceName = (sess.services || []).find((s) => String(s.id) === String(sess.serviceId))?.name || sess.serviceId;
+  const serviceName = (sess.servicesAll || sess.services || []).find((s) => String(s.id) === String(sess.serviceId))?.name || sess.serviceId;
   const balance = Number(user.balance || 0);
   setSess(user, { ...sess, step: "confirm", productId, selectedProduct: product });
   return sendIA(sock, m.from, [
@@ -259,9 +283,10 @@ module.exports = {
     const sub = (args[0] || "").toLowerCase();
 
     try {
-      if (!sub) return showCountries(sock, m, user);
+      if (!sub) return showCountries(sock, m, user, 1);
+      if (sub === "countries") return showCountries(sock, m, user, args[1] || 1);
 
-      if (sub === "country") return showServices(sock, m, user, args[1]);
+      if (sub === "country") return showServices(sock, m, user, args[1], args[2] || 1);
       if (sub === "service") return showProducts(sock, m, user, args[1]);
       if (sub === "product") return showConfirm(sock, m, user, args[1]);
 
