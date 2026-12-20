@@ -32,7 +32,9 @@ Bot membuka control bridge hanya pada `127.0.0.1` (port default `33131`). Token 
 - `bot_status`: proses bot, lokasi log, versi Node.
 - `whatsapp_status`: status socket WhatsApp aktif.
 - `send_whatsapp_message`: kirim teks ke JID user/grup/LID melalui socket aktif.
+- `send_whatsapp_media`: kirim media (image/video/audio/document/sticker) ke JID user/grup/LID. `media` bisa URL http(s) atau path file lokal.
 - `send_self_message`: kirim teks uji ke chat nomor WhatsApp bot sendiri.
+- `send_self_media`: kirim media uji ke chat nomor WhatsApp bot sendiri.
 - `send_self_menu_test`: kirim menu asli dari `src/commands/menu.js` ke chat bot sendiri, lengkap dengan kategori dan tombol dari sistem menu yang dipakai `.menu`. Argumen `title` dipakai sebagai nama tampilan saat sapaan menu dibuat.
 - `get_logs`: log terbaru dengan filter level.
 - `recent_errors`: error dan potongan stack trace terbaru.

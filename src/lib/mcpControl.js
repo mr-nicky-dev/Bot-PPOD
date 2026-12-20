@@ -45,13 +45,13 @@ function sendJson(res, status, body) {
   res.end(data);
 }
 
-function readBody(req) {
+function readBody(req, maxBytes = 16384) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 16384) {
+      if (size > maxBytes) {
         reject(new Error("request body too large"));
         req.destroy();
         return;
@@ -72,6 +72,55 @@ function isAuthorized(req) {
   const a = Buffer.from(received);
   const b = Buffer.from(token || "");
   return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b);
+}
+
+function isWhatsAppJid(jid) {
+  return /^(?:\d{5,20}@(s\.whatsapp\.net|g\.us)|\d{5,25}@lid)$/.test(jid);
+}
+
+function normalizeJid(requestedJid) {
+  const jid = typeof requestedJid === "string" ? requestedJid.trim() : "";
+  return jidAliases.get(jid) || jid;
+}
+
+async function buildMediaContent(body) {
+  const type = typeof body.type === "string" ? body.type.trim().toLowerCase() : "";
+  const allowed = new Set(["image", "video", "audio", "document", "sticker"]);
+  if (!allowed.has(type)) {
+    throw new Error("type must be one of: image, video, audio, document, sticker");
+  }
+
+  const media = typeof body.media === "string" ? body.media.trim() : "";
+  if (!media) throw new Error("media is required (URL or local file path)");
+
+  let source;
+  if (/^https?:\/\//i.test(media)) {
+    source = { url: media };
+  } else {
+    const resolved = path.resolve(media);
+    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+      throw new Error("media file not found: " + resolved);
+    }
+    source = fs.readFileSync(resolved);
+  }
+
+  const caption = typeof body.caption === "string" ? body.caption.slice(0, 4096) : "";
+  const mimetype = typeof body.mimetype === "string" && body.mimetype.trim() ? body.mimetype.trim() : undefined;
+  const fileName = typeof body.fileName === "string" && body.fileName.trim() ? body.fileName.trim().slice(0, 255) : undefined;
+
+  if (type === "image") return { image: source, caption: caption || undefined, mimetype };
+  if (type === "video") return { video: source, caption: caption || undefined, mimetype, gifPlayback: body.gifPlayback === true };
+  if (type === "audio") return { audio: source, mimetype: mimetype || "audio/mpeg", ptt: body.ptt === true };
+  if (type === "sticker") return { sticker: source, mimetype: mimetype || "image/webp" };
+  return { document: source, caption: caption || undefined, mimetype: mimetype || "application/octet-stream", fileName: fileName || "file" };
+}
+
+function requireConnected(res) {
+  if (!activeSocket?.user?.id || !activeSocket?.ws?.isOpen) {
+    sendJson(res, 503, { error: "WhatsApp socket is not connected" });
+    return false;
+  }
+  return true;
 }
 
 async function handle(req, res) {
@@ -130,9 +179,7 @@ async function handle(req, res) {
     catch (error) { return sendJson(res, 400, { error: error.message }); }
     const jid = resolveSelfJid(activeSocket?.authState?.creds, activeSocket?.user);
     if (!jid) return sendJson(res, 503, { error: "cannot resolve the bot's own WhatsApp JID" });
-    if (!activeSocket?.user?.id || !activeSocket?.ws?.isOpen) {
-      return sendJson(res, 503, { error: "WhatsApp socket is not connected" });
-    }
+    if (!requireConnected(res)) return;
     if (!(commandMap instanceof Map) || !commandMap.get("menu")?.execute) {
       return sendJson(res, 503, { error: "command registry is not ready" });
     }
@@ -149,6 +196,48 @@ async function handle(req, res) {
       });
     } catch (error) {
       return sendJson(res, 502, { error: error?.message || "self menu send failed" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/send-media") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+
+    const jid = normalizeJid(body.jid);
+    if (!isWhatsAppJid(jid)) {
+      return sendJson(res, 400, { error: "jid must be a WhatsApp user, group, or LID JID" });
+    }
+    if (!requireConnected(res)) return;
+
+    let content;
+    try { content = await buildMediaContent(body); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+
+    try {
+      const sent = await activeSocket.sendMessage(jid, content);
+      return sendJson(res, 200, { ok: true, messageId: sent?.key?.id || null, type: body.type });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "media send failed" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/send-self-media") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+
+    const jid = resolveSelfJid(activeSocket?.authState?.creds, activeSocket?.user);
+    if (!jid) return sendJson(res, 503, { error: "cannot resolve the bot's own WhatsApp JID" });
+    if (!requireConnected(res)) return;
+
+    let content;
+    try { content = await buildMediaContent(body); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+
+    try {
+      const sent = await activeSocket.sendMessage(jid, content);
+      return sendJson(res, 200, { ok: true, messageId: sent?.key?.id || null, target: "self", type: body.type });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "self media send failed" });
     }
   }
   return sendJson(res, 404, { error: "not found" });

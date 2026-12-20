@@ -160,6 +160,41 @@ server.registerTool("send_self_menu_test", {
   catch (error) { return result({ ok: false, error: error.message }); }
 });
 
+server.registerTool("send_whatsapp_media", {
+  title: "Send WhatsApp media",
+  description: "Send image/video/audio/document/sticker through the running Bot PPOD socket. media can be an http(s) URL or a local file path on this machine. Outbound action; only use when the user authorized the recipient and content.",
+  inputSchema: {
+    jid: z.string().min(1).max(80).describe("WhatsApp JID, e.g. 6281234567890@s.whatsapp.net or a group/LID JID"),
+    type: z.enum(["image", "video", "audio", "document", "sticker"]).describe("Media type"),
+    media: z.string().min(1).max(1000).describe("HTTP(S) URL or local file path"),
+    caption: z.string().max(4096).optional().describe("Caption (image/video/document)"),
+    mimetype: z.string().max(120).optional().describe("Optional MIME type override"),
+    fileName: z.string().max(255).optional().describe("Document file name"),
+    ptt: z.boolean().optional().describe("Send audio as voice note"),
+    gifPlayback: z.boolean().optional().describe("Send video as GIF"),
+  },
+}, async (input) => {
+  try { return result(await callBotControl("/send-media", "POST", input)); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("send_self_media", {
+  title: "Send WhatsApp self media test",
+  description: "Send image/video/audio/document/sticker to the bot account's own WhatsApp chat using the running socket. media can be an http(s) URL or a local file path on this machine.",
+  inputSchema: {
+    type: z.enum(["image", "video", "audio", "document", "sticker"]).describe("Media type"),
+    media: z.string().min(1).max(1000).describe("HTTP(S) URL or local file path"),
+    caption: z.string().max(4096).optional().describe("Caption (image/video/document)"),
+    mimetype: z.string().max(120).optional().describe("Optional MIME type override"),
+    fileName: z.string().max(255).optional().describe("Document file name"),
+    ptt: z.boolean().optional().describe("Send audio as voice note"),
+    gifPlayback: z.boolean().optional().describe("Send video as GIF"),
+  },
+}, async (input) => {
+  try { return result(await callBotControl("/send-self-media", "POST", input)); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
 server.registerTool("get_logs", {
   title: "Read bot logs",
   description: "Read recent persisted bot logs. Phone JIDs and common secret values are redacted.",
