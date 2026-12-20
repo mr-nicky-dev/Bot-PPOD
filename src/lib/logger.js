@@ -1,6 +1,8 @@
 require("../../settings");
 const chalk = require("chalk");
 const util = require("util");
+const fs = require("fs");
+const path = require("path");
 
 const levelOrder = ["trace", "debug", "info", "warn", "error", "fatal"];
 
@@ -12,6 +14,24 @@ const levelStyles = {
   error: chalk.red,
   fatal: chalk.redBright,
 };
+
+const logDir = path.resolve(__dirname, "../../logs");
+const logFile = path.join(logDir, "bot.log");
+const maxLogBytes = 5 * 1024 * 1024;
+const ansiPattern = /\u001b\[[0-9;]*m/g;
+
+function appendToFile(levelLabel, msg) {
+  try {
+    fs.mkdirSync(logDir, { recursive: true });
+    if (fs.existsSync(logFile) && fs.statSync(logFile).size > maxLogBytes) {
+      const previousLog = `${logFile}.1`;
+      try { fs.rmSync(previousLog, { force: true }); } catch (_) {}
+      fs.renameSync(logFile, previousLog);
+    }
+    const line = `${new Date().toISOString()} [${levelLabel}] ${msg.replace(ansiPattern, "")}\n`;
+    fs.appendFileSync(logFile, line, { encoding: "utf8", mode: 0o600 });
+  } catch (_) {}
+}
 
 function timestamp() {
   const now = new Date();
@@ -52,6 +72,7 @@ function write(level, levelLabel, ...args) {
   if (!shouldLog(level)) return;
   const style = levelStyles[level];
   const msg = formatMsg(args);
+  appendToFile(levelLabel, msg);
   console.log(`${timestamp()} ${style(`[${levelLabel}]`)} ${msg}`);
 }
 
@@ -65,6 +86,7 @@ const log = {
 
   raw: (msg) => {
     if (!global.enableLog) return;
+    appendToFile("INFO", String(msg));
     console.log(msg);
   },
 

@@ -12,6 +12,7 @@ license.key
 *.txt
 tmp/
 session/
+logs/
 ElainaDatabaseBackup/
 settings.js
 database.json

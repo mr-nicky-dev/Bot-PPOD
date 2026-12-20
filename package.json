@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "reload": "node src/index.js --reload"
+    "reload": "node src/index.js --reload",
+    "mcp": "node mcp/server.js"
   },
   "keywords": [
     "whatsapp",
@@ -17,13 +18,15 @@
   ],
   "license": "MIT",
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@ms-nicky/baileys": "github:ms-nicky/baileys",
     "axios": "^1.18.1",
     "canvas": "^3.2.3",
     "chalk": "^4.1.2",
     "node-cron": "^4.6.0",
     "pg": "^8.22.0",
-    "pino": "^9.1.0"
+    "pino": "^9.1.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.3"
