@@ -14,7 +14,7 @@ module.exports = {
 
   async execute({ sock, m, args, commands }) {
     const uptime = runtime(process.uptime());
-    const repoUrl = "https://github.com/mr-nicky-dev/Bot-PPOD";
+    const repoUrl = "https://github.com/mr-nicky-dev/baileys";
     const users = ensureUser(m);
 
     let dbInfo = global.tipeDatabase;
