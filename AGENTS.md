@@ -24,6 +24,14 @@
 - Do not mix incompatible native-flow button types in one message (e.g. CTA + single_select). Prefer one button type per menu render.
 - The real `.menu` command is `src/commands/menu.js`; self-test should call it through the live command registry, not a synthetic payload.
 
+## Agent bug-fix workflow
+
+- Saat ada error/bug, agent harus: reproduksi atau kumpulkan bukti dulu (`logs/bot.log`, MCP status/log tools, stack trace, perilaku aktual), lalu cari akar masalah di source yang relevan.
+- Terapkan fix kecil yang didukung bukti. Jangan menebak root cause dari gejala umum saja.
+- Setelah fix, agent harus uji coba: `node --check` untuk file yang diubah, test relevan bila ada, lalu verifikasi runtime/MCP (`bot_status`/`whatsapp_status`, kirim self-test, simulasi command, atau cek log `[OUT]/[DELIVERY]/[ERROR]`) sesuai kasus.
+- Jika masih error, agent harus ulangi siklus: baca error baru, cari penyebab, perbaiki, uji lagi. Jangan berhenti di analisis jika masih bisa diperbaiki dengan aman.
+- Prioritaskan jalur yang bisa dijalankan nyata (bot/MCP/self-chat test) untuk memastikan fitur benar-benar bekerja, sambil tetap menjaga data sensitif dan hanya melakukan aksi kirim yang diizinkan user.
+
 ## Changes and publishing
 
 - Keep npm dependencies and `package-lock.json` in sync when changing packages.
