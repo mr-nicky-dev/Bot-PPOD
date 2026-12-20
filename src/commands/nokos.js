@@ -247,7 +247,7 @@ async function handleOrderStatus(sock, jid, user, order) {
   const merged = {
     ...prev,
     orderId: order.id || order.order_id || prev.orderId,
-    phone: order.phone_number || order.number || prev.phone,
+    phone: order.phone_number || order.number || order.phone || prev.phone,
     status: order.status || prev.status,
     otp: order.otp_code || order.otp || prev.otp || null,
     otpMessage: order.otp_message || prev.otpMessage || null,
@@ -275,8 +275,22 @@ async function handleOrderStatus(sock, jid, user, order) {
     return merged;
   }
 
-  await sock.sendMessage(jid, {
-    text: `*STATUS NOKOS*\n\nOrder ID: ${merged.orderId}\nNomor: ${merged.phone}\nStatus: ${merged.status}\n\nOTP belum masuk. Coba lagi sebentar.`,
+  await sendIA(sock, jid, [
+    quickReply("🔄 Cek OTP", `${global.prefix}nokos cekotp`),
+    quickReply("📋 Kirim Nomor", `${global.prefix}nokos nomor`),
+    quickReply("❌ Batal", `${global.prefix}nokos batalorder`),
+  ], {
+    text: [
+      "*STATUS NOKOS*",
+      "",
+      `Order ID : ${merged.orderId}`,
+      `Nomor    : ${merged.phone || "-"}`,
+      `Status   : ${merged.status}`,
+      "",
+      "OTP belum masuk. Klik *Cek OTP* untuk cek lagi.",
+      "Klik *Kirim Nomor* untuk menampilkan tombol copy nomor.",
+    ].join("\n"),
+    footer: global.namaBot,
   });
   return merged;
 }
@@ -332,6 +346,17 @@ module.exports = {
       }
 
       if (sub === "cekotp" || sub === "status") return checkOtp(sock, m, user);
+
+      if (sub === "nomor" || sub === "number") {
+        const sess = getSess(user) || {};
+        const phone = sess?.order?.phone;
+        if (!phone || phone === "-") return sock.sendMessage(m.from, { text: "Nomor order belum tersedia." }, { quoted: m });
+        return sendIA(sock, m.from, [ctaCopy("📋 Copy Nomor", String(phone))], {
+          text: `Nomor nokos: ${phone}`,
+          footer: global.namaBot,
+          quoted: m,
+        });
+      }
 
       if (sub === "finish") {
         const sess = getSess(user) || {};
