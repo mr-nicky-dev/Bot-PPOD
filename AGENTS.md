@@ -17,9 +17,16 @@
 - `send_self_menu_test` renders the real `.menu` command from `src/commands/menu.js` in the bot's own chat; it uses the live command registry instead of a synthetic button payload.
 - Keep MCP protocol output on stdout only; diagnostics for the MCP process go to stderr.
 
+## Interactive menu/buttons
+
+- Interactive menu buttons are built by `src/lib/ia.js` and sent via `relayMessage`. For WA Web/phone rendering, use the `viewOnceMessage` envelope with `deviceListMetadata`, set `nativeFlowMessage.messageVersion` to `1`, and include the `<biz>` native-flow node (`interactive type=native_flow v=1`, child `native_flow name=mixed v=9`).
+- Do not mix incompatible native-flow button types in one message (e.g. CTA + single_select). Prefer one button type per menu render.
+- The real `.menu` command is `src/commands/menu.js`; self-test should call it through the live command registry, not a synthetic payload.
+
 ## Changes and publishing
 
 - Keep npm dependencies and `package-lock.json` in sync when changing packages.
 - Make focused fixes and run syntax checks plus relevant MCP/runtime checks when changing the bot or MCP bridge.
 - This repository's update target is `https://github.com/mr-nicky-dev/Bot-PPOD` on `main`. The user asked that completed project updates be committed and pushed there.
+- After every bot update, commit and push immediately (only intended source/docs/dependency files).
 - Stage only source/docs/dependency changes intended for the update. Never include local session, database, ignored settings, or log files.
