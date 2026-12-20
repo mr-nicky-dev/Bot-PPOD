@@ -172,7 +172,7 @@ async function createOrder(sock, m, user) {
     return sock.sendMessage(m.from, { text: `Saldo kamu tidak cukup.\nHarga: ${rp(price)}\nSaldo: ${rp(balance)}\n\nSilakan deposit dulu.` }, { quoted: m });
   }
 
-  const idem = "nokos-" + m.sender + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  const idem = ("nokos-" + m.sender + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8)).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 128);
   const order = await nokos.createOrder({ product_id: Number(sess.productId), quantity: 1 }, idem);
 
   // Potong saldo user lokal setelah order provider berhasil dibuat.
