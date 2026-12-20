@@ -13,9 +13,14 @@ function runtime(seconds) {
   return dDisplay + hDisplay + mDisplay + sDisplay;
 }
 
-function isOwner(senderNumber) {
-  const number = senderNumber.replace(/[^0-9]/g, "");
-  return global.nomorOwner === number;
+function isOwner(senderNumber = "") {
+  const raw = String(senderNumber || "");
+  const number = raw.replace(/[^0-9]/g, "");
+  const owners = []
+    .concat(global.nomorOwner || [], global.owner || [], global.lidOwner || [])
+    .map((v) => String(v).replace(/[^0-9]/g, ""))
+    .filter(Boolean);
+  return owners.includes(number);
 }
 
 function parseMessage(text) {
