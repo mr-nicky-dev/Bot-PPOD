@@ -155,15 +155,24 @@ async function initSchema(db) {
 }
 
 function ensureUser(m) {
-  let user = global.db.users.find(v => v.jid === m.sender);
+  const candidates = [m.sender, m.from, m?.key?.remoteJidAlt, m?.remoteJidAlt, m?.key?.remoteJid, m?.remoteJid]
+    .filter((v) => typeof v === "string" && v && !v.endsWith("@g.us"));
+  const primary = m.sender || m.from;
+  let user = global.db.users.find((v) => v.jid === primary)
+    || global.db.users.find((v) => candidates.includes(v.jid));
   if (user) {
+    // Keep jid stable, but remember LID when seen.
+    const lid = candidates.find((v) => v.endsWith("@lid"));
+    if (lid && !user.lid) user.lid = lid;
     execute(user, models.users, {
       name: m.pushName || user.name,
       lastseen: Date.now(),
     });
   } else {
+    const jid = m.sender || m.from;
     global.db.users.push({
-      jid: m.sender,
+      jid,
+      lid: candidates.find((v) => v.endsWith("@lid")) || null,
       ...getModel(models.users),
       name: m.pushName || "User",
       lastseen: Date.now(),
