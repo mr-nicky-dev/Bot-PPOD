@@ -9,7 +9,7 @@
  * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
  */
 require("../../settings");
-const { sendIA, singleSelect, quickReply } = require("../lib/ia");
+const { sendIA, singleSelect, quickReply, ctaCopy } = require("../lib/ia");
 const { ensureUser } = require("../lib/schema");
 const nokos = require("../lib/nokos");
 
@@ -214,6 +214,15 @@ async function createOrder(sock, m, user) {
     footer: global.namaBot,
     quoted: m,
   });
+
+  if (orderData.phone && orderData.phone !== "-") {
+    try {
+      await sendIA(sock, m.from, [ctaCopy("📋 Copy Nomor", String(orderData.phone))], {
+        text: `Nomor nokos: ${orderData.phone}`,
+        footer: global.namaBot,
+      });
+    } catch (_) {}
+  }
 
   startOtpPolling(sock, m.from, user, orderData.orderId).catch(() => {});
   return orderData;
