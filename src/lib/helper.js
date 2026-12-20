@@ -13,14 +13,19 @@ function runtime(seconds) {
   return dDisplay + hDisplay + mDisplay + sDisplay;
 }
 
-function isOwner(senderNumber = "") {
-  const raw = String(senderNumber || "");
-  const number = raw.replace(/[^0-9]/g, "");
+function isOwner(senderNumber = "", msg = null) {
+  const candidates = [senderNumber];
+  if (msg && typeof msg === "object") {
+    candidates.push(msg.sender, msg.from, msg.key?.remoteJidAlt, msg.key?.participant, msg.key?.remoteJid);
+  }
   const owners = []
     .concat(global.nomorOwner || [], global.owner || [], global.lidOwner || [])
     .map((v) => String(v).replace(/[^0-9]/g, ""))
     .filter(Boolean);
-  return owners.includes(number);
+  return candidates
+    .filter(Boolean)
+    .map((v) => String(v).replace(/[^0-9]/g, ""))
+    .some((n) => owners.includes(n));
 }
 
 function parseMessage(text) {

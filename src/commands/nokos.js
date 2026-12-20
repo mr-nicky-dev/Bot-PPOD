@@ -289,7 +289,7 @@ module.exports = {
 
   async execute({ sock, m, args }) {
     const { isOwner } = require("../lib/helper");
-    if (!isOwner(m.sender)) return sock.sendMessage(m.from, { text: "Fitur nokos masih tahap uji coba (owner only)." }, { quoted: m });
+    if (!isOwner(m.sender, m)) return sock.sendMessage(m.from, { text: "Fitur nokos masih tahap uji coba (owner only)." }, { quoted: m });
     const user = ensureUser(m);
     const sub = (args[0] || "").toLowerCase();
 

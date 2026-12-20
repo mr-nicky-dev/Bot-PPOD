@@ -81,7 +81,7 @@ class CommandHandler {
 
       log.info(`\x1b[31m[CMD]\x1b[0m ${sender} >> .${cmdName}${argStr}`);
 
-      if (cmd.owner && !isOwner(msg.sender)) {
+      if (cmd.owner && !isOwner(msg.sender, msg)) {
         await sock.sendMessage(msg.from, {
           text: global.status?.owner || "This command is only for the owner.",
         });
