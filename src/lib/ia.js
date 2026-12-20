@@ -6,7 +6,10 @@
 const { generateWAMessageFromContent, prepareWAMessageMedia } = require("@ms-nicky/baileys/lib/Utils");
 
 /**
- * Send an interactive message with native flow buttons.
+ * Send an interactive native-flow message.
+ *
+ * Uses the viewOnceMessage envelope plus the <biz> native_flow node required by
+ * WA Web when relaying interactive buttons directly.
  *
  * @param {object} sock - Baileys socket
  * @param {string} jid - Remote JID
@@ -30,23 +33,20 @@ async function sendIA(sock, jid, buttons, opts = {}) {
     mentions = [],
   } = opts;
 
-  const interactiveMsg = {
+  const interactiveMessage = {
+    body: { text: text || " " },
+    footer: { text: footer || global.namaBot || "" },
     header: {
-      title: title || undefined,
+      title: title || "",
       hasMediaAttachment: false,
     },
-    body: {
-      text,
-    },
-    footer: {
-      text: footer || global.namaBot || "",
-    },
     nativeFlowMessage: {
-      messageVersion: 3,
       buttons,
+      // WA Web renders native-flow payloads with version <= 1.
+      messageVersion: 1,
     },
     contextInfo: {
-      mentionedJid: mentions,
+      mentionedJid: Array.isArray(mentions) ? mentions : [],
     },
   };
 
@@ -56,17 +56,49 @@ async function sendIA(sock, jid, buttons, opts = {}) {
         { image: typeof image === "string" ? { url: image } : image },
         { upload: sock.waUploadToServer }
       );
-      interactiveMsg.header.hasMediaAttachment = true;
-      interactiveMsg.header.imageMessage = media.imageMessage;
-    } catch (_) {}
+      interactiveMessage.header.hasMediaAttachment = true;
+      interactiveMessage.header.imageMessage = media.imageMessage;
+    } catch (_) {
+      // Text-only fallback when media upload fails.
+    }
   }
 
   const userJid = sock.user?.id || sock.authState?.creds?.me?.id;
-  const msg = await generateWAMessageFromContent(jid, {
-    interactiveMessage: interactiveMsg,
-  }, { userJid, quoted });
+  const safeQuoted = quoted?.message ? quoted : undefined;
 
-  await sock.relayMessage(jid, msg.message, { messageId: msg.key.id });
+  const msg = await generateWAMessageFromContent(
+    jid,
+    {
+      viewOnceMessage: {
+        message: {
+          messageContextInfo: {
+            deviceListMetadata: {},
+            deviceListMetadataVersion: 2,
+          },
+          interactiveMessage,
+        },
+      },
+    },
+    { userJid, quoted: safeQuoted }
+  );
+
+  // relayMessage bypasses sendMessage, so the <biz> node must be injected
+  // explicitly or WA Web ignores every native-flow button.
+  const additionalNodes = [
+    {
+      tag: "biz",
+      attrs: {},
+      content: [
+        {
+          tag: "interactive",
+          attrs: { type: "native_flow", v: "1" },
+          content: [{ tag: "native_flow", attrs: { name: "mixed", v: "9" } }],
+        },
+      ],
+    },
+  ];
+
+  await sock.relayMessage(jid, msg.message, { messageId: msg.key.id, additionalNodes });
   return msg;
 }
 

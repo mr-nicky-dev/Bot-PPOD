@@ -13,6 +13,8 @@
 - The bridge is localhost-only (`127.0.0.1`) and uses a random bearer token at `session/mcp-control.token` with mode `0600`.
 - Do not log, display, commit, or push the bridge token, auth credentials, session files, database snapshots, or local `settings.js`.
 - `send_whatsapp_message` sends a real WhatsApp message. Use it only for a recipient and content the user has authorized in the active task.
+- `send_self_message` sends a plain-text test to the bot's own chat. For delivery checks, inspect `[DELIVERY]` log entries; `sendMessage` returning a message ID only confirms relay acceptance.
+- `send_self_menu_test` renders the real `.menu` command from `src/commands/menu.js` in the bot's own chat; it uses the live command registry instead of a synthetic button payload.
 - Keep MCP protocol output on stdout only; diagnostics for the MCP process go to stderr.
 
 ## Changes and publishing

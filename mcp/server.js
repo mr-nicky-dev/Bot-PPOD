@@ -138,6 +138,28 @@ server.registerTool("send_whatsapp_message", {
   catch (error) { return result({ ok: false, error: error.message }); }
 });
 
+server.registerTool("send_self_message", {
+  title: "Send WhatsApp self-test",
+  description: "Send a plain text test message to the bot account's own WhatsApp chat using the running socket.",
+  inputSchema: {
+    text: z.string().min(1).max(4096).describe("Test message text"),
+  },
+}, async ({ text }) => {
+  try { return result(await callBotControl("/send-self", "POST", { text })); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("send_self_menu_test", {
+  title: "Send the real menu to the bot's own chat",
+  description: "Render the full .menu card from src/commands/menu.js in the bot's own chat using the live command registry; title is used as the display name in the menu greeting.",
+  inputSchema: {
+    title: z.string().min(1).max(80).default("Self Menu Test"),
+  },
+}, async ({ title }) => {
+  try { return result(await callBotControl("/send-self-menu", "POST", { title })); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
 server.registerTool("get_logs", {
   title: "Read bot logs",
   description: "Read recent persisted bot logs. Phone JIDs and common secret values are redacted.",

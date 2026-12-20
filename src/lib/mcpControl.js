@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
+const { resolveSelfJid, sendRealMenu } = require("./selfMenu");
 
 const tokenPath = path.resolve(__dirname, "../../session/mcp-control.token");
 const host = "127.0.0.1";
@@ -10,6 +11,7 @@ let activeSocket = null;
 let server = null;
 let token = null;
 const jidAliases = new Map();
+let commandMap = new Map();
 
 function rememberMessageJids(key) {
   const primary = key?.remoteJid;
@@ -102,11 +104,59 @@ async function handle(req, res) {
       return sendJson(res, 502, { error: error?.message || "send failed" });
     }
   }
+  if (req.method === "POST" && req.url === "/send-self") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+    const text = typeof body.text === "string" ? body.text : "";
+    if (!text.trim() || text.length > 4096) {
+      return sendJson(res, 400, { error: "text must contain 1–4096 characters" });
+    }
+    const jid = resolveSelfJid(activeSocket?.authState?.creds, activeSocket?.user);
+    if (!jid) return sendJson(res, 503, { error: "cannot resolve the bot's own WhatsApp JID" });
+    if (!activeSocket?.user?.id || !activeSocket?.ws?.isOpen) {
+      return sendJson(res, 503, { error: "WhatsApp socket is not connected" });
+    }
+    try {
+      const sent = await activeSocket.sendMessage(jid, { text });
+      return sendJson(res, 200, { ok: true, messageId: sent?.key?.id || null, target: "self" });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "self-send failed" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/send-self-menu") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+    const jid = resolveSelfJid(activeSocket?.authState?.creds, activeSocket?.user);
+    if (!jid) return sendJson(res, 503, { error: "cannot resolve the bot's own WhatsApp JID" });
+    if (!activeSocket?.user?.id || !activeSocket?.ws?.isOpen) {
+      return sendJson(res, 503, { error: "WhatsApp socket is not connected" });
+    }
+    if (!(commandMap instanceof Map) || !commandMap.get("menu")?.execute) {
+      return sendJson(res, 503, { error: "command registry is not ready" });
+    }
+    const displayName = typeof body.title === "string" && body.title.trim()
+      ? body.title.slice(0, 80)
+      : "Self Menu Test";
+    try {
+      const sent = await sendRealMenu(activeSocket, commandMap, jid, displayName);
+      return sendJson(res, 200, {
+        ok: true,
+        target: "self",
+        menu: "src/commands/menu.js",
+        messageId: sent?.key?.id || null,
+      });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "self menu send failed" });
+    }
+  }
   return sendJson(res, 404, { error: "not found" });
 }
 
-function attach(sock, log) {
+function attach(sock, log, commands) {
   activeSocket = sock;
+  if (commands instanceof Map) commandMap = commands;
   if (server) return;
   try { loadOrCreateToken(); }
   catch (error) {

@@ -250,7 +250,7 @@ async function startBot() {
     });
 
     // Local authenticated bridge for MCP status and outbound test/support messages.
-    mcpControl.attach(sock, log);
+    mcpControl.attach(sock, log, commandHandler.commands);
 
     // ── Attach Events ─────────────────────────────────────────
     const context = {
@@ -270,6 +270,8 @@ async function startBot() {
             params.update = args[0];
           } else if (event.name === "messages.upsert") {
             params.messages = args[0];
+          } else if (event.name === "messages.update") {
+            params.updates = args[0];
           } else if (
             event.name === "group-participants.update" ||
             event.name === "groups.update"

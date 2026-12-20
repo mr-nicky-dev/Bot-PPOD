@@ -2,7 +2,7 @@ require("../../settings");
 const fs = require("fs");
 const { runtime, greeting, getBaileysVersion } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
-const { sendIA, singleSelect, quickReply, ctaUrl } = require("../lib/ia");
+const { sendIA, singleSelect, quickReply } = require("../lib/ia");
 
 module.exports = {
   name: "menu",
@@ -145,14 +145,17 @@ module.exports = {
       } catch (_) {}
     }
 
-    // Style 6: Contact Owner (cta_url) + Next Page (single_select)
-    const buttons = [
-      ctaUrl("Contact Owner", `https://wa.me/${global.nomorOwner}`),
-      singleSelect("☰ Menu", sections),
-    ];
+    // Sistem menu asli: single_select kategori (seperti sebelumnya), tapi tanpa
+    // mencampur CTA URL agar payload tetap bisa dirender.
+    const ownerLine = global.nomorOwner
+      ? `\n◦ *Owner* : wa.me/${global.nomorOwner}`
+      : "";
+    const buttons = sections.length > 0
+      ? [singleSelect("☰ Menu", sections)]
+      : [quickReply("📋 Menu", `${global.prefix}menu`)];
 
-    await sendIA(sock, m.from, buttons, {
-      text: body,
+    return sendIA(sock, m.from, buttons, {
+      text: body + ownerLine,
       footer: global.namaBot,
       image: global.MenuFoto || undefined,
       quoted: m,
