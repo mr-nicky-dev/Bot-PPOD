@@ -1,6 +1,6 @@
 require("../../settings");
 const fs = require("fs");
-const { runtime, greeting, getBaileysVersion } = require("../lib/helper");
+const { runtime, greeting } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");
 const { sendIA, singleSelect, quickReply } = require("../lib/ia");
 
@@ -14,7 +14,7 @@ module.exports = {
 
   async execute({ sock, m, args, commands }) {
     const uptime = runtime(process.uptime());
-    const baileysVer = getBaileysVersion();
+    const repoUrl = "https://github.com/mr-nicky-dev/Bot-PPOD";
     const users = ensureUser(m);
 
     let dbInfo = global.tipeDatabase;
@@ -97,7 +97,7 @@ module.exports = {
       .replace("+greeting", greeting())
       .replace("+db", dbInfo)
       .replace("+module", global.versi)
-      .replace("+version", baileysVer);
+      .replace("+version", repoUrl);
 
     const balance = Number(users?.balance || 0);
     const sectionGroups = {
@@ -121,12 +121,13 @@ module.exports = {
     const body = [
       print,
       "",
-      "╭─〔 INFO AKUN 〕",
+      "╭─〔 INFO 〕",
       `│ Nama    : ${m.pushName || "User"}`,
       `│ Saldo   : Rp${balance.toLocaleString("id-ID")}`,
       `│ Prefix  : ${global.prefix}`,
       `│ Aktif   : ${uptime}`,
       `│ Total   : ${commands.size} command`,
+      `│ Repo    : ${repoUrl}`,
       "╰──────────────",
       "",
       "╭─〔 KATEGORI 〕" + (catList || "\n• Belum ada kategori"),
