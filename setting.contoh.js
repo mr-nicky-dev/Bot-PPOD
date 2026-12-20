@@ -268,3 +268,7 @@ global.status = {
   private: "Use this command in private chat.",
   premium: "This feature only for premium user.",
 }
+
+// Nokos (SMSCode) - isi di settings.js lokal, jangan commit API key asli
+global.nokosApiKey = ""
+global.nokosBaseUrl = "https://api.smscode.gg/v1"
