@@ -16,3 +16,6 @@ logs/
 ElainaDatabaseBackup/
 settings.js
 database.json
+
+# Local API docs
+SMSCODE_API.md
