@@ -40,13 +40,16 @@ module.exports = {
       const catName = args.join(" ").trim().toLowerCase();
       const cmds = categories[catName];
       if (!cmds) {
-        return sock.sendMessage(m.from, { text: `Category "${catName}" not found.` });
+        return sock.sendMessage(m.from, {
+          text: `Kategori *${catName}* tidak ditemukan.\nKetik *${global.prefix}menu* untuk melihat daftar kategori.`,
+        });
       }
-      let text = `─── *${cmds[0].category.toUpperCase()}* ───\n\n`;
+      let text = `*${cmds[0].category.toUpperCase()}*\n`;
+      text += `Pilih command yang kamu butuhkan.\n\n`;
       for (const cmd of cmds) {
-        text += `◦ ${global.prefix}${cmd.name}`;
-        if (cmd.aliases?.length) text += ` [${cmd.aliases.join(", ")}]`;
-        text += ` - ${cmd.description}\n`;
+        text += `• *${global.prefix}${cmd.name}*`;
+        if (cmd.aliases?.length) text += ` _(${cmd.aliases.join(", ")})_`;
+        text += `\n  ${cmd.description}\n`;
       }
       const catButtons = {
         ppob: [
@@ -88,7 +91,7 @@ module.exports = {
       });
     }
 
-    const print = global.MenuMsg
+    const print = (global.MenuMsg || "")
       .replace("+tag", `@${m.sender?.split("@")[0] || m.sender}`)
       .replace("+name", m.pushName || "User")
       .replace("+greeting", greeting())
@@ -96,28 +99,41 @@ module.exports = {
       .replace("+module", global.versi)
       .replace("+version", baileysVer);
 
-    // Info saldo (kaya Elaina style 6)
     const balance = Number(users?.balance || 0);
-    let catList = "";
     const sectionGroups = {
       "🛒 PPOB & Reseller": ["ppob", "reseller"],
       "👑 Owner": ["owner"],
       "👥 Group": ["group"],
       "📦 Lainnya": ["misc", "general", "jadibot"],
     };
+
+    let catList = "";
     for (const [groupName, keys] of Object.entries(sectionGroups)) {
-      const found = keys.filter(k => categories[k]);
+      const found = keys.filter((k) => categories[k]);
       if (!found.length) continue;
-      catList += `\n${groupName}:\n`;
+      catList += `\n*${groupName}*\n`;
       for (const key of found) {
         const cmds = categories[key];
-        catList += `  ◦ *${cmds[0].category}* (${cmds.length})\n`;
+        catList += `• ${cmds[0].category} (${cmds.length} cmd)\n`;
       }
     }
-    const body = `${print}\n\n━━━ *I N F O* ━━━
-◦ *Saldo* : Rp${balance.toLocaleString("id-ID")}
-◦ *Commands* : ${commands.size} commands
-━━━ *CATEGORIES* ━━━${catList}`;
+
+    const body = [
+      print,
+      "",
+      "╭─〔 INFO AKUN 〕",
+      `│ Nama    : ${m.pushName || "User"}`,
+      `│ Saldo   : Rp${balance.toLocaleString("id-ID")}`,
+      `│ Prefix  : ${global.prefix}`,
+      `│ Aktif   : ${uptime}`,
+      `│ Total   : ${commands.size} command`,
+      "╰──────────────",
+      "",
+      "╭─〔 KATEGORI 〕" + (catList || "\n• Belum ada kategori"),
+      "╰──────────────",
+      "",
+      `_Pilih kategori lewat tombol di bawah._`,
+    ].join("\n");
 
     // Categories sebagai single-select rows — grouped sections
     const sections = [];
@@ -135,12 +151,12 @@ module.exports = {
       if (rows.length) sections.push({ title: groupName, rows });
     }
 
-    // Greeting card (kaya Elaina)
+    // Greeting card (sekali per hari)
     if (!users.last_greeting || !isToday(users.last_greeting)) {
       users.last_greeting = Date.now();
       try {
         await sock.sendMessage(m.from, {
-          text: `🌅 *${greeting()}* ${m.pushName || "User"}!\n\nSelamat datang kembali! Saldo kamu: Rp${balance.toLocaleString("id-ID")}`,
+          text: `${greeting()}, *${m.pushName || "User"}* 👋\n\nSelamat datang di *${global.namaBot || "Bot"}*.\nSaldo kamu saat ini: *Rp${balance.toLocaleString("id-ID")}*.\nKetik *${global.prefix}menu* untuk melihat layanan.`,
         });
       } catch (_) {}
     }
