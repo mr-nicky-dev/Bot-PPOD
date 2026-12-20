@@ -195,6 +195,105 @@ server.registerTool("send_self_media", {
   catch (error) { return result({ ok: false, error: error.message }); }
 });
 
+server.registerTool("bot_profile", {
+  title: "Bot WhatsApp profile",
+  description: "Get the running bot's WhatsApp identity (id/lid/name) from the active socket.",
+  inputSchema: {},
+}, async () => {
+  try { return result(await callBotControl("/profile")); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("list_commands", {
+  title: "List bot commands",
+  description: "List commands loaded by the running bot (name, category, description, owner/group flags).",
+  inputSchema: {},
+}, async () => {
+  try { return result(await callBotControl("/commands")); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("list_groups", {
+  title: "List joined WhatsApp groups",
+  description: "List groups the running bot is participating in (id, subject, participant count).",
+  inputSchema: {},
+}, async () => {
+  try { return result(await callBotControl("/groups")); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("send_whatsapp_location", {
+  title: "Send WhatsApp location",
+  description: "Send a location message through the running bot socket. Outbound action; only use with authorized recipient/content.",
+  inputSchema: {
+    jid: z.string().min(1).max(80),
+    latitude: z.number(),
+    longitude: z.number(),
+    name: z.string().max(200).optional(),
+    address: z.string().max(300).optional(),
+  },
+}, async (input) => {
+  try { return result(await callBotControl("/send-location", "POST", input)); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("send_whatsapp_contact", {
+  title: "Send WhatsApp contact",
+  description: "Send a contact card (vCard) through the running bot socket. Outbound action; only use with authorized recipient/content.",
+  inputSchema: {
+    jid: z.string().min(1).max(80),
+    name: z.string().min(1).max(120),
+    phone: z.string().min(3).max(30).describe("Phone number, digits/+ allowed"),
+  },
+}, async (input) => {
+  try { return result(await callBotControl("/send-contact", "POST", input)); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("send_whatsapp_reaction", {
+  title: "Send WhatsApp reaction",
+  description: "React to a message. Requires the target message key.id (and key.remoteJid/fromMe/participant as needed). Outbound action.",
+  inputSchema: {
+    jid: z.string().min(1).max(80),
+    emoji: z.string().max(32).describe("Emoji reaction; empty string removes reaction"),
+    key: z.object({
+      id: z.string().min(1),
+      remoteJid: z.string().optional(),
+      fromMe: z.boolean().optional(),
+      participant: z.string().optional(),
+    }),
+  },
+}, async (input) => {
+  try { return result(await callBotControl("/send-reaction", "POST", input)); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("set_whatsapp_presence", {
+  title: "Set WhatsApp presence",
+  description: "Update presence for a chat (typing/recording/available/etc). Outbound action.",
+  inputSchema: {
+    jid: z.string().min(1).max(80),
+    presence: z.enum(["unavailable", "available", "composing", "recording", "paused"]),
+  },
+}, async (input) => {
+  try { return result(await callBotControl("/presence", "POST", input)); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("send_whatsapp_poll", {
+  title: "Send WhatsApp poll",
+  description: "Send a poll message through the running bot socket. Outbound action; only use with authorized recipient/content.",
+  inputSchema: {
+    jid: z.string().min(1).max(80),
+    name: z.string().min(1).max(300),
+    values: z.array(z.string().min(1).max(100)).min(2).max(12),
+    selectableCount: z.number().int().min(1).max(12).optional(),
+  },
+}, async (input) => {
+  try { return result(await callBotControl("/send-poll", "POST", input)); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
 server.registerTool("get_logs", {
   title: "Read bot logs",
   description: "Read recent persisted bot logs. Phone JIDs and common secret values are redacted.",

@@ -240,6 +240,137 @@ async function handle(req, res) {
       return sendJson(res, 502, { error: error?.message || "self media send failed" });
     }
   }
+  if (req.method === "GET" && req.url === "/profile") {
+    const me = activeSocket?.authState?.creds?.me || {};
+    return sendJson(res, 200, {
+      connected: Boolean(activeSocket?.user?.id),
+      id: activeSocket?.user?.id || me.id || null,
+      lid: me.lid || null,
+      name: activeSocket?.user?.name || me.name || null,
+    });
+  }
+  if (req.method === "GET" && req.url === "/commands") {
+    const list = [];
+    const seen = new Set();
+    for (const cmd of commandMap.values()) {
+      if (!cmd?.name || seen.has(cmd.name)) continue;
+      seen.add(cmd.name);
+      list.push({
+        name: cmd.name,
+        aliases: Array.isArray(cmd.aliases) ? cmd.aliases : [],
+        category: cmd.category || "General",
+        description: cmd.description || "",
+        owner: Boolean(cmd.owner),
+        group: Boolean(cmd.group),
+      });
+    }
+    list.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+    return sendJson(res, 200, { count: list.length, commands: list });
+  }
+  if (req.method === "GET" && req.url === "/groups") {
+    if (!requireConnected(res)) return;
+    try {
+      const groups = await activeSocket.groupFetchAllParticipating();
+      const list = Object.values(groups || {}).map((g) => ({
+        id: g.id,
+        subject: g.subject || "",
+        size: Array.isArray(g.participants) ? g.participants.length : 0,
+      })).sort((a, b) => a.subject.localeCompare(b.subject));
+      return sendJson(res, 200, { count: list.length, groups: list });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "failed to fetch groups" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/send-location") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+    const jid = normalizeJid(body.jid);
+    if (!isWhatsAppJid(jid)) return sendJson(res, 400, { error: "invalid jid" });
+    if (!requireConnected(res)) return;
+    const latitude = Number(body.latitude);
+    const longitude = Number(body.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return sendJson(res, 400, { error: "latitude and longitude are required numbers" });
+    }
+    try {
+      const sent = await activeSocket.sendMessage(jid, {
+        location: { degreesLatitude: latitude, degreesLongitude: longitude, name: body.name || undefined, address: body.address || undefined },
+      });
+      return sendJson(res, 200, { ok: true, messageId: sent?.key?.id || null });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "location send failed" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/send-contact") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+    const jid = normalizeJid(body.jid);
+    if (!isWhatsAppJid(jid)) return sendJson(res, 400, { error: "invalid jid" });
+    if (!requireConnected(res)) return;
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const phone = typeof body.phone === "string" ? body.phone.replace(/[^\d+]/g, "") : "";
+    if (!name || !phone) return sendJson(res, 400, { error: "name and phone are required" });
+    const vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:" + name + "\nTEL;type=CELL;type=VOICE;waid=" + phone.replace(/\D/g, "") + ":" + phone + "\nEND:VCARD";
+    try {
+      const sent = await activeSocket.sendMessage(jid, { contacts: { displayName: name, contacts: [{ vcard }] } });
+      return sendJson(res, 200, { ok: true, messageId: sent?.key?.id || null });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "contact send failed" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/send-reaction") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+    const jid = normalizeJid(body.jid);
+    if (!isWhatsAppJid(jid)) return sendJson(res, 400, { error: "invalid jid" });
+    if (!requireConnected(res)) return;
+    const key = body.key && typeof body.key === "object" ? body.key : null;
+    const text = typeof body.emoji === "string" ? body.emoji : "";
+    if (!key?.id) return sendJson(res, 400, { error: "key.id is required (message key to react to)" });
+    try {
+      const sent = await activeSocket.sendMessage(jid, { react: { text, key } });
+      return sendJson(res, 200, { ok: true, messageId: sent?.key?.id || null });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "reaction send failed" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/presence") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+    const jid = normalizeJid(body.jid);
+    if (!isWhatsAppJid(jid)) return sendJson(res, 400, { error: "invalid jid" });
+    if (!requireConnected(res)) return;
+    const presence = typeof body.presence === "string" ? body.presence : "";
+    const allowed = new Set(["unavailable", "available", "composing", "recording", "paused"]);
+    if (!allowed.has(presence)) return sendJson(res, 400, { error: "presence must be one of: unavailable, available, composing, recording, paused" });
+    try {
+      await activeSocket.sendPresenceUpdate(presence, jid);
+      return sendJson(res, 200, { ok: true, presence, jid });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "presence update failed" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/send-poll") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+    const jid = normalizeJid(body.jid);
+    if (!isWhatsAppJid(jid)) return sendJson(res, 400, { error: "invalid jid" });
+    if (!requireConnected(res)) return;
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const values = Array.isArray(body.values) ? body.values.filter((v) => typeof v === "string" && v.trim()).slice(0, 12) : [];
+    if (!name || values.length < 2) return sendJson(res, 400, { error: "name and at least 2 values are required" });
+    try {
+      const sent = await activeSocket.sendMessage(jid, { poll: { name, values, selectableCount: Number(body.selectableCount) || 1 } });
+      return sendJson(res, 200, { ok: true, messageId: sent?.key?.id || null });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "poll send failed" });
+    }
+  }
   return sendJson(res, 404, { error: "not found" });
 }
 
