@@ -21,21 +21,30 @@ function clearSess(user) {
 
 async function showCountries(sock, m, user, page = 1) {
   const raw = await nokos.listCountries();
-  const all = (raw || []).map((c) => ({ id: c.id, name: c.name || c.country_name || `Negara ${c.id}` }));
+  const all = (raw || []).map((c) => ({
+    id: c.id,
+    name: c.name || c.country_name || `Negara ${c.id}`,
+    emoji: c.emoji || "",
+  }));
   // Indonesia dulu, lalu urut nama
   all.sort((a,b)=> (String(a.id)==='7'? -1 : String(b.id)==='7'? 1 : a.name.localeCompare(b.name)));
   const perPage = 15;
   const totalPages = Math.max(1, Math.ceil(all.length / perPage));
   const p = Math.min(Math.max(1, Number(page) || 1), totalPages);
   const list = all.slice((p-1)*perPage, (p-1)*perPage + perPage);
-  const rows = list.map((c) => ({ title: c.name.slice(0,24), description: `ID: ${c.id}`, id: `${global.prefix}nokos country ${c.id}` }));
+  const rows = list.map((c) => ({
+    title: `${c.emoji ? c.emoji + " " : ""}${c.name}`.slice(0, 24),
+    description: `${c.name}`.slice(0, 72),
+    id: `${global.prefix}nokos country ${c.id}`,
+  }));
   if (!rows.length) return sock.sendMessage(m.from, { text: "Daftar negara nokos kosong." }, { quoted: m });
   setSess(user, { step: "country", countries: all, countryPage: p });
   const buttons = [singleSelect("🌍 Pilih Negara", [{ title: `Negara (${p}/${totalPages})`, rows }])];
   if (p > 1) buttons.push(quickReply("⬅️ Prev", `${global.prefix}nokos countries ${p-1}`));
   if (p < totalPages) buttons.push(quickReply("➡️ Next", `${global.prefix}nokos countries ${p+1}`));
+  const preview = list.slice(0, 8).map((c) => `• ${c.emoji ? c.emoji + " " : ""}${c.name}`).join("\n");
   return sendIA(sock, m.from, buttons, {
-    text: `*NOKOS / OTP*\n\nPilih negara untuk nomor OTP.\nHalaman: ${p}/${totalPages}`,
+    text: `*NOKOS / OTP* (uji coba owner)\n\nPilih negara untuk nomor OTP.\nHalaman: ${p}/${totalPages}\n\n${preview}`,
     footer: global.namaBot,
     quoted: m,
   });
@@ -276,9 +285,11 @@ module.exports = {
   category: "PPOB",
   description: "Beli nomor OTP (nokos) via SMSCode",
   usage: ".nokos",
-  owner: false,
+  owner: true,
 
   async execute({ sock, m, args }) {
+    const { isOwner } = require("../lib/helper");
+    if (!isOwner(m.sender)) return sock.sendMessage(m.from, { text: "Fitur nokos masih tahap uji coba (owner only)." }, { quoted: m });
     const user = ensureUser(m);
     const sub = (args[0] || "").toLowerCase();
 
