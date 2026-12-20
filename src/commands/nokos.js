@@ -173,18 +173,23 @@ async function createOrder(sock, m, user) {
   }
 
   const idem = ("nokos-" + m.sender + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8)).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 128);
-  const order = await nokos.createOrder({ product_id: Number(sess.productId), quantity: 1 }, idem);
+  let order = await nokos.createOrder({ product_id: Number(sess.productId), quantity: 1 }, idem);
+  // Beberapa response create tidak membawa nomor; ambil detail order bila perlu.
+  const orderId = order?.id || order?.order_id || order?.orderId;
+  if (orderId && (!order?.phone_number && !order?.number)) {
+    try { order = { ...order, ...(await nokos.getOrder(orderId)) }; } catch (_) {}
+  }
 
   // Potong saldo user lokal setelah order provider berhasil dibuat.
   user.balance = balance - price;
 
   const orderData = {
-    orderId: order.id || order.order_id,
-    phone: order.phone_number || order.number || "-",
+    orderId: orderId,
+    phone: order?.phone_number || order?.number || order?.phone || "-",
     price,
-    status: order.status || "ACTIVE",
+    status: order?.status || "ACTIVE",
     country: (sess.countries || []).find((c) => String(c.id) === String(sess.countryId))?.name || sess.countryId,
-    service: (sess.services || []).find((s) => String(s.id) === String(sess.serviceId))?.name || sess.serviceId,
+    service: (sess.servicesAll || sess.services || []).find((s) => String(s.id) === String(sess.serviceId))?.name || sess.serviceId,
     provider: product.provider,
     createdAt: Date.now(),
     chatJid: m.from,
