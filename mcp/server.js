@@ -294,6 +294,51 @@ server.registerTool("send_whatsapp_poll", {
   catch (error) { return result({ ok: false, error: error.message }); }
 });
 
+server.registerTool("get_group_metadata", {
+  title: "Get WhatsApp group metadata",
+  description: "Fetch metadata for a group JID (subject, owner, participants).",
+  inputSchema: { jid: z.string().min(1).max(80).describe("Group JID ending with @g.us") },
+}, async ({ jid }) => {
+  try { return result(await callBotControl("/group-metadata?jid=" + encodeURIComponent(jid))); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("get_profile_picture", {
+  title: "Get WhatsApp profile picture",
+  description: "Fetch profile picture URL for a WhatsApp JID.",
+  inputSchema: { jid: z.string().min(1).max(80) },
+}, async ({ jid }) => {
+  try { return result(await callBotControl("/profile-picture?jid=" + encodeURIComponent(jid))); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("send_whatsapp_raw", {
+  title: "Send raw WhatsApp message payload",
+  description: "Send a raw Baileys message content object to a JID through the running socket. Powerful/advanced; outbound action. Only use with authorized recipient/content.",
+  inputSchema: {
+    jid: z.string().min(1).max(80),
+    message: z.record(z.any()).describe("Baileys message content object, e.g. { text: 'hi' }"),
+    options: z.record(z.any()).optional(),
+  },
+}, async (input) => {
+  try { return result(await callBotControl("/send-raw", "POST", input)); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
+server.registerTool("simulate_command", {
+  title: "Simulate bot command",
+  description: "Simulate an incoming command/message through the running bot's command handler (useful for testing). Default sender is the bot's own chat. Outbound side effects may occur.",
+  inputSchema: {
+    text: z.string().min(1).max(4096).describe("Command text, e.g. .menu or .ping"),
+    from: z.string().max(80).optional().describe("Source JID; defaults to bot self chat"),
+    sender: z.string().max(80).optional().describe("Sender JID for group simulation"),
+    pushName: z.string().max(80).optional(),
+  },
+}, async (input) => {
+  try { return result(await callBotControl("/simulate-command", "POST", input)); }
+  catch (error) { return result({ ok: false, error: error.message }); }
+});
+
 server.registerTool("get_logs", {
   title: "Read bot logs",
   description: "Read recent persisted bot logs. Phone JIDs and common secret values are redacted.",

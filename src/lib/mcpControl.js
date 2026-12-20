@@ -12,6 +12,7 @@ let server = null;
 let token = null;
 const jidAliases = new Map();
 let commandMap = new Map();
+let commandHandlerRef = null;
 
 function rememberMessageJids(key) {
   const primary = key?.remoteJid;
@@ -371,12 +372,112 @@ async function handle(req, res) {
       return sendJson(res, 502, { error: error?.message || "poll send failed" });
     }
   }
+  if (req.method === "GET" && req.url?.startsWith("/group-metadata")) {
+    if (!requireConnected(res)) return;
+    const url = new URL(req.url, "http://127.0.0.1");
+    const jid = normalizeJid(url.searchParams.get("jid") || "");
+    if (!jid.endsWith("@g.us")) return sendJson(res, 400, { error: "jid must be a group JID" });
+    try {
+      const meta = await activeSocket.groupMetadata(jid);
+      return sendJson(res, 200, {
+        id: meta.id,
+        subject: meta.subject,
+        owner: meta.owner || null,
+        size: Array.isArray(meta.participants) ? meta.participants.length : 0,
+        participants: (meta.participants || []).map((p) => ({ id: p.id, admin: p.admin || null })),
+        desc: meta.desc?.toString?.() || meta.desc || "",
+      });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "failed to fetch group metadata" });
+    }
+  }
+  if (req.method === "GET" && req.url?.startsWith("/profile-picture")) {
+    if (!requireConnected(res)) return;
+    const url = new URL(req.url, "http://127.0.0.1");
+    const jid = normalizeJid(url.searchParams.get("jid") || "");
+    if (!isWhatsAppJid(jid)) return sendJson(res, 400, { error: "invalid jid" });
+    try {
+      const profilePictureUrl = await activeSocket.profilePictureUrl(jid, "image").catch(() => null);
+      return sendJson(res, 200, { jid, profilePictureUrl });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "failed to fetch profile picture" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/send-raw") {
+    let body;
+    try { body = await readBody(req, 65536); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+    const jid = normalizeJid(body.jid);
+    if (!isWhatsAppJid(jid)) return sendJson(res, 400, { error: "invalid jid" });
+    if (!requireConnected(res)) return;
+    const message = body.message;
+    const options = body.options && typeof body.options === "object" ? body.options : {};
+    if (!message || typeof message !== "object" || Array.isArray(message)) {
+      return sendJson(res, 400, { error: "message object is required" });
+    }
+    try {
+      const sent = await activeSocket.sendMessage(jid, message, options);
+      return sendJson(res, 200, { ok: true, messageId: sent?.key?.id || null });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "raw send failed" });
+    }
+  }
+  if (req.method === "POST" && req.url === "/simulate-command") {
+    let body;
+    try { body = await readBody(req); }
+    catch (error) { return sendJson(res, 400, { error: error.message }); }
+    if (!requireConnected(res)) return;
+    if (!commandHandlerRef || typeof commandHandlerRef.handle !== "function") {
+      return sendJson(res, 503, { error: "command handler is not ready" });
+    }
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!text) return sendJson(res, 400, { error: "text is required" });
+
+    const from = normalizeJid(body.from) || resolveSelfJid(activeSocket?.authState?.creds, activeSocket?.user);
+    if (!from || !isWhatsAppJid(from)) return sendJson(res, 400, { error: "from must be a valid JID or omitted for self" });
+    const sender = normalizeJid(body.sender) || from;
+    const pushName = typeof body.pushName === "string" && body.pushName.trim() ? body.pushName.trim().slice(0, 80) : "MCP";
+    const isGroup = from.endsWith("@g.us");
+    const prefix = (global.prefix || ".")[0] || ".";
+    const isCommand = text.startsWith(prefix);
+    const withoutPrefix = isCommand ? text.slice(prefix.length).trim() : text;
+    const [commandName, ...args] = withoutPrefix.split(/\s+/);
+
+    const m = {
+      key: { remoteJid: from, fromMe: false, id: "MCP" + Date.now() },
+      from,
+      sender: isGroup ? sender : from,
+      pushName,
+      body: text,
+      text,
+      isGroup,
+      isBaileys: false,
+      type: "conversation",
+      message: { conversation: text },
+      mentionedJid: [],
+      quoted: null,
+      reply: async (t) => activeSocket.sendMessage(from, { text: String(t) }),
+    };
+    if (isCommand) {
+      m.command = (commandName || "").toLowerCase();
+      m.args = args;
+      m.prefix = prefix;
+    }
+
+    try {
+      await commandHandlerRef.handle(activeSocket, m);
+      return sendJson(res, 200, { ok: true, simulated: true, command: m.command || null, from });
+    } catch (error) {
+      return sendJson(res, 502, { error: error?.message || "simulate command failed" });
+    }
+  }
   return sendJson(res, 404, { error: "not found" });
 }
 
-function attach(sock, log, commands) {
+function attach(sock, log, commands, commandHandler) {
   activeSocket = sock;
   if (commands instanceof Map) commandMap = commands;
+  if (commandHandler && typeof commandHandler.handle === "function") commandHandlerRef = commandHandler;
   if (server) return;
   try { loadOrCreateToken(); }
   catch (error) {

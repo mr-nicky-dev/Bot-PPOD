@@ -34,6 +34,10 @@ Bot membuka control bridge hanya pada `127.0.0.1` (port default `33131`). Token 
 - `bot_profile`: identitas bot yang aktif (id/lid/name).
 - `list_commands`: daftar command yang dimuat bot.
 - `list_groups`: daftar grup yang diikuti bot.
+- `get_group_metadata`: metadata grup (peserta, subject, owner).
+- `get_profile_picture`: URL foto profil JID.
+- `send_whatsapp_raw`: kirim payload Baileys mentah (advanced).
+- `simulate_command`: simulasi pesan/command masuk ke command handler bot.
 - `send_whatsapp_message`: kirim teks ke JID user/grup/LID melalui socket aktif.
 - `send_whatsapp_media`: kirim media (image/video/audio/document/sticker) ke JID user/grup/LID. `media` bisa URL http(s) atau path file lokal.
 - `send_whatsapp_location`: kirim lokasi.
