@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/orderkuota/orderkuota-product-updater.js
+ * @module orderkuota-product-updater
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 const axios = require("axios");
 const cron = require("node-cron");
 const { injectCustomProducts } = require("../custom-products");

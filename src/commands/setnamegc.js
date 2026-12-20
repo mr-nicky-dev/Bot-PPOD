@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/setnamegc.js
+ * @command setnamegc
+ * @category Group
+ * @description Change group name
+ * @usage .setnamegc <new name>
+ * @aliases setname, setsubject
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

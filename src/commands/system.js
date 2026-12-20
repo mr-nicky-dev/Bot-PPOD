@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/system.js
+ * @command system
+ * @category Owner
+ * @description Toggle system settings
+ * @usage .system <setting> [on/off]\nSettings: antispam, self, online, debug, groupmode, noprefix, multiprefix, autodownload, notifier
+ * @aliases sys, toggle
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

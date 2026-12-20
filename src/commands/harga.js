@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/harga.js
+ * @command harga
+ * @category PPOB
+ * @description Search product prices
+ * @aliases price, cari
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp, example, jsonFormat } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

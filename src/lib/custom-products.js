@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/custom-products.js
+ * @module custom-products
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 const customProducts = [
   {
     kode: "ASISTEN",

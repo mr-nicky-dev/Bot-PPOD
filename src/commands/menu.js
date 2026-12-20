@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/menu.js
+ * @command menu
+ * @category General
+ * @description Show all available commands
+ * @usage .menu
+ * @aliases help, ?
+ * @owner false
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const fs = require("fs");
 const { runtime, greeting } = require("../lib/helper");

@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/plugin.js
+ * @command plugin
+ * @category Owner
+ * @description Manage plugins (list/install/delete)
+ * @usage .plugin list\n.plugin install <url>\n.plugin del <name>
+ * @aliases plugins, cmd
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const fs = require("fs");
 const { sendIA, quickReply } = require("../lib/ia");

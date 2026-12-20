@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/setpp.js
+ * @command setpp
+ * @category Owner
+ * @description Set bot profile picture
+ * @usage .setpp (reply to image)
+ * @aliases setppbot
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

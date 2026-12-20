@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/setmenu_func.js
+ * @command setmenu_func
+ * @category Owner
+ * @description Set custom footer text for menu
+ * @usage .setmenu_func <text>
+ * @aliases menufunc, setmenuf
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

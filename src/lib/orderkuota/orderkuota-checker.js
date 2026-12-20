@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/orderkuota/orderkuota-checker.js
+ * @module orderkuota-checker
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 const { generateReceipt } = require("../canvas");
 const { notifyOwners, fmtRp } = require("../helper");
 const { handleTransactionResult } = require("./orderkuota-result-handler");

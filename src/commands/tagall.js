@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/tagall.js
+ * @command tagall
+ * @category Group
+ * @description Mention all group members
+ * @usage .tagall [message]
+ * @aliases mentionall, everyone
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

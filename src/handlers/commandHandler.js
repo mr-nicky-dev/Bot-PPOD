@@ -1,3 +1,7 @@
+/**
+ * @file src/handlers/commandHandler.js
+ * @description Handler utama; perubahan di sini mempengaruhi routing command/event.
+ */
 const path = require("path");
 const fs = require("fs");
 const log = require("../lib/logger");

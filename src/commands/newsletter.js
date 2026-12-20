@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/newsletter.js
+ * @command newsletter
+ * @category Misc
+ * @description Follow bot's newsletter
+ * @usage .newsletter
+ * @aliases follow, news
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

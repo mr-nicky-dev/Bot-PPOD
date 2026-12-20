@@ -1,3 +1,10 @@
+/**
+ * @file src/commands/jadibot.js
+ * @command jadibot
+ * @category Jadibot
+ * @description Create a sub-bot (reseller only)
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

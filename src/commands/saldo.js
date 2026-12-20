@@ -1,3 +1,10 @@
+/**
+ * @file src/commands/saldo.js
+ * @command saldo
+ * @category PPOB
+ * @description Cek saldo akun Anda
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/withdrawprofit.js
+ * @command withdrawprofit
+ * @category Reseller
+ * @description Tarik profit ke saldo utama
+ * @aliases wdprofit, tarikprofit
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

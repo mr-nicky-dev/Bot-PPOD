@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/addsaldo.js
+ * @command addsaldo
+ * @category Owner
+ * @description Add balance to a user
+ * @usage .addsaldo <number> <amount>
+ * @aliases addbalance, tambahsaldo
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 const { getModel } = require("../lib/schema");

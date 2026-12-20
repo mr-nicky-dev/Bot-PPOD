@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/public.js
+ * @command public
+ * @category Owner
+ * @description Switch to public mode (replies to everyone)
+ * @usage .public
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

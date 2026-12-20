@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/cekip.js
+ * @command cekip
+ * @category Misc
+ * @description Check server IP address
+ * @usage .cekip
+ * @aliases ip, myip
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

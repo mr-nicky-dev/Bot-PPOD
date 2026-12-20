@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/wdqris.js
+ * @command wdqris
+ * @category Owner
+ * @description Tarik saldo QRIS ke saldo utama merchant (owner only)
+ * @aliases withdrawqris
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp, example, jsonFormat } = require("../lib/helper");
 const OrderkuotaClient = require("../lib/orderkuota/orderkuota");

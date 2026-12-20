@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/qris.js
+ * @module qris
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 class QrisHelper {
   static async decodeQrFromUrl(imageUrl) {
     try {

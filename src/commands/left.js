@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/left.js
+ * @command left
+ * @category Group
+ * @description Toggle goodbye message
+ * @usage .left on/off
+ * @aliases setleft
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

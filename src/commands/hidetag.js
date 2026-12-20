@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/hidetag.js
+ * @command hidetag
+ * @category Group
+ * @description Send a message with invisible mention to all
+ * @usage .hidetag <text>
+ * @aliases ht
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

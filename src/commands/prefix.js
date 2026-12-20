@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/prefix.js
+ * @command prefix
+ * @category Owner
+ * @description Set bot prefix
+ * @usage .prefix <new_prefix>
+ * @aliases setprefix
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

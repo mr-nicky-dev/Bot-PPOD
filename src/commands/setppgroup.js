@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/setppgroup.js
+ * @command setppgroup
+ * @category Group
+ * @description Set group profile picture (reply to image)
+ * @usage .setppgroup (reply to image)
+ * @aliases setppgc
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/logger.js
+ * @module logger
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 require("../../settings");
 const chalk = require("chalk");
 const util = require("util");

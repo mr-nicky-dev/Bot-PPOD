@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/setslotjb.js
+ * @command setslotjb
+ * @category Owner
+ * @description Set jadibot limit for a reseller: .setslotjb 628xxx 5
+ * @aliases setlimitjb
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

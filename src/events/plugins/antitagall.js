@@ -1,3 +1,8 @@
+/**
+ * @file src/events/plugins/antitagall.js
+ * @event antitagall
+ * @description Event handler Baileys; pastikan payload dan nama event sesuai listener di src/index.js.
+ */
 const log = require("../../lib/logger");
 
 module.exports = {

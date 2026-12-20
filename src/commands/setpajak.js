@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/setpajak.js
+ * @command setpajak
+ * @category Owner
+ * @description Set global tax configuration
+ * @usage .setpajak <type> <value> [min] [max]\nType: off, nominal_fixed, nominal_random, percent_fixed, percent_random
+ * @aliases settax, pajak
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

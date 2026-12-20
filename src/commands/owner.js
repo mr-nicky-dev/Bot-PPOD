@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/owner.js
+ * @command owner
+ * @category Misc
+ * @description Show bot owner info
+ * @usage .owner
+ * @aliases creator, botowner
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

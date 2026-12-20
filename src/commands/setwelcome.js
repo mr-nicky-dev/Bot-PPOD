@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/setwelcome.js
+ * @command setwelcome
+ * @category Group
+ * @description Set welcome text for new members
+ * @usage .setwelcome <text>\nUse +tag for mention
+ * @aliases settextwelcome
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

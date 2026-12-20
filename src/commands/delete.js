@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/delete.js
+ * @command delete
+ * @category Group
+ * @description Delete bot's message
+ * @usage .delete (reply to a bot message)
+ * @aliases del, unsend
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

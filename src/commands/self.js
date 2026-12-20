@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/self.js
+ * @command self
+ * @category Owner
+ * @description Toggle self mode (bot only replies to owner)
+ * @usage .self on/off
+ * @aliases selfmode
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

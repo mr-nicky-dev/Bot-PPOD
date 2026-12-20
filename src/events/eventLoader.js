@@ -1,3 +1,8 @@
+/**
+ * @file src/events/eventLoader.js
+ * @event eventLoader
+ * @description Event handler Baileys; pastikan payload dan nama event sesuai listener di src/index.js.
+ */
 const path = require("path");
 const fs = require("fs");
 const log = require("../lib/logger");

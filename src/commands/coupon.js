@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/coupon.js
+ * @command coupon
+ * @category Owner
+ * @description Manage discount coupons
+ * @usage .coupon add <code> <percent/flat> <value> [max_use] [min_purchase] [expired_days]\n.coupon list\n.coupon del <code>
+ * @aliases kupon, voucher
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

@@ -1,3 +1,8 @@
+/**
+ * @file src/events/contacts.js
+ * @event contacts
+ * @description Event handler Baileys; pastikan payload dan nama event sesuai listener di src/index.js.
+ */
 const log = require("../lib/logger");
 
 module.exports = {

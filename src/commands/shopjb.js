@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/shopjb.js
+ * @command shopjb
+ * @category Jadibot
+ * @description Buy additional jadibot slots
+ * @aliases shopjadibot
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, jsonFormat } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

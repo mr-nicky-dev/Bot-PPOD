@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/mute.js
+ * @command mute
+ * @category Group
+ * @description Toggle group mute (bot ignores group)
+ * @usage .mute on/off
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

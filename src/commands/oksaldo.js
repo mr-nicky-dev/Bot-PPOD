@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/oksaldo.js
+ * @command oksaldo
+ * @category Owner
+ * @description Cek saldo utama akun OrderKuota (owner only)
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp, jsonFormat } = require("../lib/helper");
 const OrderkuotaClient = require("../lib/orderkuota/orderkuota");

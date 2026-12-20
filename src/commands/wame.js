@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/wame.js
+ * @command wame
+ * @category Misc
+ * @description Get WhatsApp contact link
+ * @usage .wame [number]
+ * @aliases contact, wa
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

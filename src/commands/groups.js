@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/groups.js
+ * @command groups
+ * @category Misc
+ * @description List all groups bot is in
+ * @usage .groups
+ * @aliases listgroup, grouplist
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

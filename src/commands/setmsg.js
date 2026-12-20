@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/setmsg.js
+ * @command setmsg
+ * @category Owner
+ * @description Change menu message template
+ * @usage .setmsg <text>\nUse +tag, +name, +greeting, +db, +module, +version
+ * @aliases setmenu_msg
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

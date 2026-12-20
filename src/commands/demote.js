@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/demote.js
+ * @command demote
+ * @category Group
+ * @description Demote admin to member
+ * @usage .demote @user
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

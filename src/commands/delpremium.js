@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/delpremium.js
+ * @command delpremium
+ * @category Owner
+ * @description Remove premium status from user
+ * @usage .delpremium <number>
+ * @aliases removepremium, hapuspremium
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

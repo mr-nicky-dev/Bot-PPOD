@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/broadcast.js
+ * @command broadcast
+ * @category Owner
+ * @description Broadcast message to all users
+ * @usage .broadcast <text>
+ * @aliases bc, blast
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

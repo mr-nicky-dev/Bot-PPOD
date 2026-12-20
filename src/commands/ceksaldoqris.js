@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/ceksaldoqris.js
+ * @command ceksaldoqris
+ * @category Owner
+ * @description Cek saldo QRIS akun OrderKuota (owner only)
+ * @aliases saldoqris
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp, jsonFormat } = require("../lib/helper");
 const OrderkuotaClient = require("../lib/orderkuota/orderkuota");

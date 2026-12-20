@@ -1,3 +1,8 @@
+/**
+ * @file src/events/participant.js
+ * @event participant
+ * @description Event handler Baileys; pastikan payload dan nama event sesuai listener di src/index.js.
+ */
 const log = require("../lib/logger");
 const { greetingWIB } = require("../lib/helper");
 

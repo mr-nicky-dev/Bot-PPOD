@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/backup.js
+ * @command backup
+ * @category Owner
+ * @description Backup database
+ * @usage .backup
+ * @aliases dbbackup
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const fs = require("fs");
 const { sendIA, quickReply } = require("../lib/ia");

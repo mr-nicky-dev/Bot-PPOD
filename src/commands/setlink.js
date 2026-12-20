@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/setlink.js
+ * @command setlink
+ * @category Owner
+ * @description Set group link for menu
+ * @usage .setlink <url>
+ * @aliases setlinkgc, setlinkgroup, setgclink
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { isUrl } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

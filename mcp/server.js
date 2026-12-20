@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+/**
+ * @file mcp/server.js
+ * @description Komponen MCP/control; jaga stdout MCP tetap protokol dan jangan log secret/token.
+ */
 "use strict";
 
 const fs = require("fs");

@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/nokos.js
+ * @command nokos
+ * @category PPOB
+ * @description ${c.name}
+ * @usage .nokos
+ * @aliases otp, sms
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, singleSelect, quickReply } = require("../lib/ia");
 const { ensureUser } = require("../lib/schema");

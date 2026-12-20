@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/ban.js
+ * @command ban
+ * @category Owner
+ * @description Ban a user
+ * @usage .ban @user or reply
+ * @aliases banned
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 const { getModel } = require("../lib/schema");

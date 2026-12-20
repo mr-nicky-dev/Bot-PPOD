@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/runtime.js
+ * @command runtime
+ * @category Misc
+ * @description Show bot runtime
+ * @usage .runtime
+ * @aliases rt, up, uptime
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { runtime } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

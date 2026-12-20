@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/cek_deposit.js
+ * @command cekdepo
+ * @category PPOB
+ * @description Check deposit payment status
+ * @aliases cekdeposit
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, jsonFormat } = require("../lib/helper");
 const OrderkuotaClient = require("../lib/orderkuota/orderkuota");

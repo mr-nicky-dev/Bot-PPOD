@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/mcpControl.js
+ * @module mcpControl
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 const crypto = require("crypto");
 const fs = require("fs");
 const http = require("http");

@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/setharga.js
+ * @command setharga
+ * @category Owner
+ * @description Update product price list from API (margin tiers + custom products applied)
+ * @usage .setharga
+ * @aliases setprice, updateharga, syncproduct
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

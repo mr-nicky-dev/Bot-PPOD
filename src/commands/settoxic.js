@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/settoxic.js
+ * @command settoxic
+ * @category Group
+ * @description Add/remove filter words
+ * @usage .settoxic add <word>\n.settoxic del <word>\n.settoxic list
+ * @aliases addtoxic, addfilterword
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/antilink.js
+ * @command antilink
+ * @category Group
+ * @description Toggle anti-link protection
+ * @usage .antilink on/off
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

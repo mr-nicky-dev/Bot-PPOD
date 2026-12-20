@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/canvas.js
+ * @module canvas
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 const { createCanvas, loadImage } = require("canvas");
 const fs = require("fs");
 const path = require("path");

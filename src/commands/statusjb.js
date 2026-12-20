@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/statusjb.js
+ * @command statusjb
+ * @category Jadibot
+ * @description Status lengkap jadibot & profit
+ * @aliases statusjadibot, jbstatus
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

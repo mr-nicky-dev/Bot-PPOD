@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/restore.js
+ * @command restore
+ * @category Owner
+ * @description Restore database from backup file
+ * @usage .restore (reply to .json backup)
+ * @aliases dbrestore
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const fs = require("fs");
 const { sendIA, quickReply } = require("../lib/ia");

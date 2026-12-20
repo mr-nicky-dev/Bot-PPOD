@@ -1,3 +1,8 @@
+/**
+ * @file src/events/plugins/antivirtex.js
+ * @event antivirtex
+ * @description Event handler Baileys; pastikan payload dan nama event sesuai listener di src/index.js.
+ */
 const log = require("../../lib/logger");
 
 module.exports = {

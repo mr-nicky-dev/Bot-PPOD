@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/translate.js
+ * @command translate
+ * @category Misc
+ * @description Translate text to Indonesian
+ * @usage .translate <text> or reply to a message
+ * @aliases tr, tl
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

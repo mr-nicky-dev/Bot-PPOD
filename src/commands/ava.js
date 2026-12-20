@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/ava.js
+ * @command ava
+ * @category Misc
+ * @description Get user's profile picture
+ * @usage .ava @user or reply
+ * @aliases avatar, pp, profile, fotoprofil
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

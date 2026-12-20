@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/deposit.js
+ * @command deposit
+ * @category PPOB
+ * @description Deposit balance via QRIS
+ * @aliases depo
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, jsonFormat, fmtRp } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/forcerestorejb.js
+ * @command forcerestorejb
+ * @category Owner
+ * @description Restore jadibot session: .forcerestorejb 628xxx
+ * @aliases restorejb, restorejadibot
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

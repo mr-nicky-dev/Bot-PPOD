@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/q.js
+ * @command q
+ * @category Misc
+ * @description Get quote/quoted message text
+ * @usage .q (reply to a message)
+ * @aliases quoted, quotes
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

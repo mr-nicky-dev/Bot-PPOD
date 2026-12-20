@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/transfer.js
+ * @command transfer
+ * @category PPOB
+ * @description Transfer balance to another user
+ * @aliases tf
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp, example, jsonFormat, sanitize } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

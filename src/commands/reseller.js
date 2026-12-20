@@ -1,3 +1,10 @@
+/**
+ * @file src/commands/reseller.js
+ * @command reseller
+ * @category Reseller
+ * @description Show reseller status and packages
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, jsonFormat } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

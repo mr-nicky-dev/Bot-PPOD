@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/afk.js
+ * @command afk
+ * @category Misc
+ * @description Set AFK (away from keyboard)
+ * @usage .afk [reason]
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

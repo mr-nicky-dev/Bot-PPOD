@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/helper.js
+ * @module helper
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 require("../../settings");
 
 function runtime(seconds) {

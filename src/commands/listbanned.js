@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/listbanned.js
+ * @command listbanned
+ * @category Owner
+ * @description List all banned users
+ * @usage .listbanned
+ * @aliases bannedlist, listban
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

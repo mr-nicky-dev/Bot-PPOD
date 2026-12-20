@@ -1,3 +1,10 @@
+/**
+ * @file src/commands/setprofitall.js
+ * @command setprofitall
+ * @category Reseller
+ * @description Set profit for all products
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, jsonFormat } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

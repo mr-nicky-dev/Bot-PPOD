@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/autoread.js
+ * @command autoread
+ * @category Owner
+ * @description Toggle auto-read messages
+ * @usage .autoread on/off
+ * @aliases autoreadmsg
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

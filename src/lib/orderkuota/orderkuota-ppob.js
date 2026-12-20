@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/orderkuota/orderkuota-ppob.js
+ * @module orderkuota-ppob
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 const axios = require("axios");
 
 class OrderkuotaPPOB {

@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/promote.js
+ * @command promote
+ * @category Group
+ * @description Promote member to admin
+ * @usage .promote @user
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

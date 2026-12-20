@@ -1,3 +1,8 @@
+/**
+ * @file src/events/messages.js
+ * @event messages
+ * @description Event handler Baileys; pastikan payload dan nama event sesuai listener di src/index.js.
+ */
 const log = require("../lib/logger");
 const { serialize } = require("../lib/serializer");
 const { ensureUser, ensureGroup, ensureChat } = require("../lib/schema");

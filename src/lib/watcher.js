@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/watcher.js
+ * @module watcher
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 const fs = require("fs");
 const path = require("path");
 const log = require("./logger");

@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/addpremium.js
+ * @command addpremium
+ * @category Owner
+ * @description Add premium status to user
+ * @usage .addpremium <number> [days]\n0 days = permanent
+ * @aliases addprem
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 const { getModel } = require("../lib/schema");

@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/product.js
+ * @command product
+ * @category PPOB
+ * @description Show available products
+ * @aliases product
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, formatNumber, isUrl } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

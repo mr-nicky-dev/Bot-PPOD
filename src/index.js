@@ -1,3 +1,7 @@
+/**
+ * @file src/index.js
+ * @description File proyek Bot PPOD.
+ */
 require("../settings");
 
 const path = require("path");

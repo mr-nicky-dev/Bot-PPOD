@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/additional.js
+ * @module additional
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 function calculateAdditional(amount, config) {
   if (!config || !config.type) {
     return { additional: 0, total: amount };

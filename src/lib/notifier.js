@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/notifier.js
+ * @module notifier
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 const { texted } = require("./helper");
 
 class Notifier {

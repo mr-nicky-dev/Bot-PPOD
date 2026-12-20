@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/welcome.js
+ * @command welcome
+ * @category Group
+ * @description Toggle welcome message
+ * @usage .welcome on/off
+ * @aliases setwelcome
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

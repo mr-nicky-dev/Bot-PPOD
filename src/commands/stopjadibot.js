@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/stopjadibot.js
+ * @command stopjadibot
+ * @category Jadibot
+ * @description Stop a jadibot instance
+ * @aliases stopjb
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

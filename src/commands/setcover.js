@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/setcover.js
+ * @command setcover
+ * @category Owner
+ * @description Change menu cover image
+ * @usage .setcover <url> or reply to image
+ * @aliases setmenu_cover, setthumb
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { isUrl } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

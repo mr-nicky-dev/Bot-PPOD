@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/setmenu.js
+ * @command setmenu
+ * @category Owner
+ * @description Change menu display style (1-6)
+ * @usage .setmenu <1-6>
+ * @aliases menustyle
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

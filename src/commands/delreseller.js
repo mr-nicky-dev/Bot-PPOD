@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/delreseller.js
+ * @command delreseller
+ * @category Owner
+ * @description Remove reseller status from a user
+ * @usage .delreseller <number>
+ * @aliases removereseller, hapusreseller
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

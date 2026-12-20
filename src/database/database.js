@@ -1,3 +1,7 @@
+/**
+ * @file src/database/database.js
+ * @description File proyek Bot PPOD.
+ */
 require("../../settings");
 const log = require("../lib/logger");
 

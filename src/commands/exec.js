@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/exec.js
+ * @command exec
+ * @category Owner
+ * @description Execute JavaScript code
+ * @usage .exec <code>
+ * @aliases >, =>, eval
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

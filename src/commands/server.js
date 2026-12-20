@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/server.js
+ * @command server
+ * @category Misc
+ * @description Show server information
+ * @usage .server
+ * @aliases statserver
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const os = require("os");
 const { sendIA, quickReply } = require("../lib/ia");

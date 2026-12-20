@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/orderkuota/orderkuota.js
+ * @module orderkuota
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 class OrderkuotaClient {
   constructor() {
     this.timeout = 30000;

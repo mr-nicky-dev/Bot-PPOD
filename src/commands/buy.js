@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/buy.js
+ * @command buy
+ * @category PPOB
+ * @description Buy a product
+ * @aliases beli, order
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp, example, jsonFormat, normalizeDestination } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

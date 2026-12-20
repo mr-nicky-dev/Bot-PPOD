@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/resetprofit.js
+ * @command resetprofit
+ * @category Owner
+ * @description Reset profit balance reseller: .resetprofit 628xxx
+ * @aliases clearprofit, hapusprofit
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

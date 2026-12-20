@@ -1,3 +1,8 @@
+/**
+ * @file src/lib/schema.js
+ * @module schema
+ * @description Helper/library internal bot; cek dependensi pemanggil sebelum mengubah signature.
+ */
 const { texted } = require("./helper");
 
 const models = {

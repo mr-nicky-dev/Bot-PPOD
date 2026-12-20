@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/forceexpired.js
+ * @command forceexpired
+ * @category Owner
+ * @description Force expire a reseller: .forceexpired 628xxx
+ * @aliases expiredreseller
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted } = require("../lib/helper");
 const { sendIA, quickReply } = require("../lib/ia");

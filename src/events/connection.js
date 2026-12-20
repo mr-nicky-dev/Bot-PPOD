@@ -1,3 +1,8 @@
+/**
+ * @file src/events/connection.js
+ * @event connection
+ * @description Event handler Baileys; pastikan payload dan nama event sesuai listener di src/index.js.
+ */
 require("../../settings");
 const { DisconnectReason } = require("@ms-nicky/baileys");
 const log = require("../lib/logger");

@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/resellerpkg.js
+ * @command resellerpkg
+ * @category Owner
+ * @description Manage reseller packages
+ * @usage .resellerpkg list\n.resellerpkg add <name> <price> <days>\n.resellerpkg del <index>
+ * @aliases rpkg
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

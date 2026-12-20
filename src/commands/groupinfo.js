@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/groupinfo.js
+ * @command groupinfo
+ * @category Group
+ * @description Show group information
+ * @usage .groupinfo
+ * @aliases infogroup, gcinfo
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

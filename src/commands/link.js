@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/link.js
+ * @command link
+ * @category Group
+ * @description Get group invite link
+ * @usage .link
+ * @aliases linkgc, gclink
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

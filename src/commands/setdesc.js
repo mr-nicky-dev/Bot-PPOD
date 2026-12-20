@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/setdesc.js
+ * @command setdesc
+ * @category Group
+ * @description Change group description
+ * @usage .setdesc <new description>
+ * @aliases setdesk, setdescgc
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/listpremium.js
+ * @command listpremium
+ * @category Owner
+ * @description List all premium users
+ * @usage .listpremium
+ * @aliases premiumlist, listprem
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

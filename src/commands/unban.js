@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/unban.js
+ * @command unban
+ * @category Owner
+ * @description Unban a user
+ * @usage .unban @user
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

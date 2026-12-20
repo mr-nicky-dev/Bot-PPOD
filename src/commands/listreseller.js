@@ -1,3 +1,13 @@
+/**
+ * @file src/commands/listreseller.js
+ * @command listreseller
+ * @category Owner
+ * @description List all active resellers
+ * @usage .listreseller
+ * @aliases resellerlist
+ * @owner true
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

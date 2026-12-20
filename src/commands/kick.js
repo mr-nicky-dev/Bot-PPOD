@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/kick.js
+ * @command kick
+ * @category Group
+ * @description Kick member from group
+ * @usage .kick @user or reply to message
+ * @aliases remove, keluarkan
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

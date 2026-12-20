@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/hitstat.js
+ * @command hitstat
+ * @category Misc
+ * @description Show your command usage stats
+ * @usage .hitstat
+ * @aliases stats, statistik
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

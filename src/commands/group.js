@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/group.js
+ * @command group
+ * @category Group
+ * @description Open/close group
+ * @usage .group open / .group close
+ * @aliases gc
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

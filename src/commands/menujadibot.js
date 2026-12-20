@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/menujadibot.js
+ * @command menujadibot
+ * @category Jadibot
+ * @description Menu khusus reseller untuk mengelola jadibot & profit
+ * @aliases menu-jadibot, jadibotmenu, jbmenu
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, fmtRp } = require("../lib/helper");
 const { ensureUser } = require("../lib/schema");

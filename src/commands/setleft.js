@@ -1,3 +1,12 @@
+/**
+ * @file src/commands/setleft.js
+ * @command setleft
+ * @category Group
+ * @description Set goodbye text for leaving members
+ * @usage .setleft <text>
+ * @aliases settextleft, setgoodbye
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { sendIA, quickReply } = require("../lib/ia");
 

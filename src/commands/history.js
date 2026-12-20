@@ -1,3 +1,11 @@
+/**
+ * @file src/commands/history.js
+ * @command history
+ * @category PPOB
+ * @description View transaction history and details
+ * @aliases riwayat, detail
+ * @note Perubahan command: uji dengan node --check dan simulasi .{name} lewat MCP/bot aktif.
+ */
 require("../../settings");
 const { texted, formatNumber, jsonFormat, parseMessage } = require("../lib/helper");
 
